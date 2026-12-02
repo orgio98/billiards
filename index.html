@@ -5,21 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="당구공식 마스터">
-<title>당구 4구·3구 공식 마스터</title>
+<meta name="apple-mobile-web-app-title" content="당구공식 시뮬레이터">
+<title>당구 4구·3구 공식 마스터 & 샷 시뮬레이터</title>
 <style>
   :root {
     --bg: #0f172a;
     --panel: #1e293b;
-    --panel-light: #334155;
+    --panel-2: #0f172a;
+    --border: #334155;
     --accent: #38bdf8;
     --accent-warm: #f59e0b;
     --green: #10b981;
     --red: #ef4444;
     --text: #f8fafc;
     --text-dim: #94a3b8;
-    --cloth: #0d5c75;
-    --wood: #5c3a21;
   }
 
   * {
@@ -41,41 +40,54 @@
 
   header {
     background: var(--panel);
-    padding: 12px 16px;
-    border-bottom: 1px solid #334155;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
 
   .header-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   h1 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     margin: 0;
     font-weight: 700;
     letter-spacing: -0.3px;
   }
 
-  .score-badge {
-    background: #0f172a;
+  .status-pills {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: var(--panel-2);
     padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    color: var(--accent-warm);
+    border-radius: 999px;
+    font-size: 0.78rem;
     font-weight: 600;
-    border: 1px solid #334155;
+    border: 1px solid var(--border);
+    color: var(--accent-warm);
+  }
+
+  .badge.score {
+    color: var(--green);
   }
 
   .main-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    background: #0f172a;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: var(--panel-2);
     padding: 4px;
     border-radius: 10px;
   }
@@ -84,8 +96,8 @@
     border: none;
     background: transparent;
     color: var(--text-dim);
-    padding: 9px 4px;
-    font-size: 0.9rem;
+    padding: 8px 4px;
+    font-size: 0.84rem;
     font-weight: 600;
     border-radius: 7px;
     cursor: pointer;
@@ -101,14 +113,13 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    max-width: 960px;
+    max-width: 1020px;
     width: 100%;
     margin: 0 auto;
-    padding: 12px;
-    gap: 12px;
+    padding: 10px 12px 18px;
+    gap: 10px;
   }
 
-  /* 서브 메뉴 (공식 선택) */
   .sub-pills {
     display: flex;
     gap: 6px;
@@ -122,10 +133,10 @@
     white-space: nowrap;
     background: var(--panel);
     color: var(--text);
-    border: 1px solid #334155;
-    padding: 7px 13px;
-    border-radius: 20px;
-    font-size: 0.85rem;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
     font-weight: 500;
     cursor: pointer;
   }
@@ -137,15 +148,14 @@
     font-weight: 600;
   }
 
-  /* 당구대 캔버스 영역 */
   .table-wrapper {
     position: relative;
     width: 100%;
     background: #090d16;
     border-radius: 14px;
-    padding: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    border: 1px solid #334155;
+    padding: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border);
   }
 
   canvas {
@@ -156,42 +166,69 @@
     touch-action: none;
   }
 
-  .drag-hint {
+  .hud-overlay {
     position: absolute;
-    bottom: 14px;
-    right: 16px;
-    background: rgba(15, 23, 42, 0.78);
-    color: #cbd5e1;
-    font-size: 0.72rem;
-    padding: 4px 8px;
-    border-radius: 6px;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     pointer-events: none;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  /* 컨트롤 & 공식 설명 패널 */
+  .hud-tag {
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    backdrop-filter: blur(4px);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+
+  .shot-banner {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
   .grid-bottom {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
   }
 
   @media (min-width: 768px) {
     .grid-bottom {
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.08fr 0.92fr;
     }
   }
 
   .card {
     background: var(--panel);
     border-radius: 12px;
-    padding: 14px;
-    border: 1px solid #334155;
+    padding: 13px;
+    border: 1px solid var(--border);
   }
 
   .card-title {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 700;
-    margin: 0 0 10px 0;
+    margin: 0 0 9px 0;
     color: var(--accent);
     display: flex;
     justify-content: space-between;
@@ -199,41 +236,41 @@
   }
 
   .formula-box {
-    background: #0f172a;
+    background: var(--panel-2);
     border-left: 3px solid var(--accent-warm);
-    padding: 10px 12px;
+    padding: 9px 12px;
     border-radius: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 9px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 0.86rem;
+    line-height: 1.45;
   }
 
   .formula-calc {
     color: var(--accent-warm);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.95rem;
+    margin-top: 2px;
   }
 
   .desc-text {
-    font-size: 0.86rem;
-    line-height: 1.55;
+    font-size: 0.84rem;
+    line-height: 1.5;
     color: #cbd5e1;
     margin: 0;
   }
 
-  /* 슬라이더 및 당점 컨트롤 */
   .control-row {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-bottom: 12px;
+    gap: 5px;
+    margin-bottom: 10px;
   }
 
   .control-label {
     display: flex;
     justify-content: space-between;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #e2e8f0;
   }
 
@@ -246,13 +283,13 @@
   .tip-pad-wrap {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-top: 6px;
+    gap: 12px;
+    margin-top: 4px;
   }
 
   .tip-ball {
-    width: 68px;
-    height: 68px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1);
     position: relative;
@@ -263,7 +300,7 @@
 
   .tip-cross-h, .tip-cross-v {
     position: absolute;
-    background: rgba(15, 23, 42, 0.2);
+    background: rgba(15, 23, 42, 0.22);
   }
   .tip-cross-h { top: 50%; left: 6px; right: 6px; height: 1px; }
   .tip-cross-v { left: 50%; top: 6px; bottom: 6px; width: 1px; }
@@ -281,7 +318,27 @@
     pointer-events: none;
   }
 
-  /* 퀴즈 UI */
+  .action-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .btn {
+    border: none;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn-retry { background: #334155; color: #f8fafc; border: 1px solid #475569; }
+  .btn-new { background: var(--accent); color: #0f172a; }
+  .btn-strike { background: var(--green); color: #052e16; grid-column: span 2; }
+
   .quiz-options {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -290,33 +347,18 @@
   }
 
   .quiz-opt-btn {
-    background: #0f172a;
+    background: var(--panel-2);
     border: 1px solid #475569;
     color: var(--text);
-    padding: 12px 8px;
+    padding: 11px 8px;
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s;
   }
 
-  .quiz-opt-btn:hover { border-color: var(--accent); }
   .quiz-opt-btn.correct { background: rgba(16, 185, 129, 0.25); border-color: var(--green); color: #6ee7b7; }
   .quiz-opt-btn.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--red); color: #fca5a5; }
-
-  .next-btn {
-    width: 100%;
-    margin-top: 10px;
-    background: var(--accent);
-    color: #0f172a;
-    border: none;
-    padding: 11px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    cursor: pointer;
-  }
 
   .hidden { display: none !important; }
 </style>
@@ -325,64 +367,82 @@
 
 <header>
   <div class="header-top">
-    <h1>🎱 당구 4구·3구 공식 마스터</h1>
-    <div class="score-badge" id="quizScoreBadge">퀴즈 정답: 0 / 0</div>
+    <h1>🎱 당구 4구·3구 공식 &amp; 샷 시뮬레이터</h1>
+    <div class="status-pills">
+      <div class="badge score" id="hitScoreBadge">득점: 0 (시도 0)</div>
+      <div class="badge" id="quizScoreBadge">퀴즈: 0 / 0</div>
+    </div>
   </div>
   <div class="main-tabs">
-    <button class="tab-btn active" data-mode="4ball">4구 (분리각·스트로크)</button>
-    <button class="tab-btn" data-mode="3ball">3구 (시스템 공식)</button>
-    <button class="tab-btn" data-mode="quiz">실전 배치 퀴즈</button>
+    <button class="tab-btn active" data-mode="4ball">4구 공식</button>
+    <button class="tab-btn" data-mode="3ball">3구 공식</button>
+    <button class="tab-btn" data-mode="play">직접 치기</button>
+    <button class="tab-btn" data-mode="quiz">배치 퀴즈</button>
   </div>
 </header>
 
 <div class="container">
-  <!-- 서브 공식 선택 탭 -->
   <div class="sub-pills" id="subPills"></div>
 
-  <!-- 당구대 캔버스 -->
   <div class="table-wrapper">
     <canvas id="tableCanvas"></canvas>
-    <div class="drag-hint" id="dragHint">💡 공을 터치해 드래그하면 수치가 실시간 계산됩니다</div>
+    <div class="hud-overlay">
+      <div class="hud-tag" id="hudRule">모드: 4구 공식</div>
+      <div class="hud-tag" id="hudTracker">쿠션: 0 · 1적구: - · 2적구: -</div>
+    </div>
+    <div class="shot-banner" id="shotBanner">공을 드래그해 위치를 맞추거나 각도를 확인하세요</div>
   </div>
 
-  <!-- 하단 정보 및 조작 영역 -->
   <div class="grid-bottom">
-    <!-- 공식 & 계산 결과 -->
     <div class="card" id="infoCard">
       <div class="card-title">
         <span id="formulaTitle">공식 이름</span>
-        <span id="formulaTag" style="font-size:0.75rem; background:#0f172a; padding:2px 8px; border-radius:4px; color:#94a3b8;">핵심 원리</span>
+        <span id="formulaTag" style="font-size:0.74rem; background:#0f172a; padding:2px 8px; border-radius:4px; color:#94a3b8;">핵심 원리</span>
       </div>
       <div class="formula-box">
-        <div id="formulaExpr" style="color:#94a3b8; font-size:0.82rem;">수식</div>
+        <div id="formulaExpr" style="color:#94a3b8; font-size:0.8rem;">수식</div>
         <div class="formula-calc" id="formulaResult">계산 결과</div>
       </div>
       <p class="desc-text" id="formulaDesc">설명</p>
 
+      <!-- 직접 치기 전용 버튼 -->
+      <div id="playActions" class="action-row hidden">
+        <button class="btn btn-retry" id="retryShotBtn">↩ 방금 배치 다시 치기</button>
+        <button class="btn btn-new" id="newRackBtn">🎲 새 배치 만들기</button>
+        <button class="btn btn-strike" id="quickStrikeBtn">⚡ 현재 조준으로 바로 치기</button>
+      </div>
+
       <!-- 퀴즈 전용 컨트롤 -->
       <div id="quizPanel" class="hidden">
         <div class="quiz-options" id="quizOptions"></div>
-        <div id="quizFeedback" style="margin-top:10px; font-size:0.88rem; line-height:1.45;"></div>
-        <button class="next-btn" id="nextQuizBtn">다음 문제 출제 →</button>
+        <div id="quizFeedback" style="margin-top:9px; font-size:0.84rem; line-height:1.45;"></div>
+        <button class="btn btn-new" id="nextQuizBtn" style="width:100%; margin-top:9px;">다음 문제 출제 →</button>
       </div>
     </div>
 
-    <!-- 시뮬레이션 파라미터 조절 -->
     <div class="card" id="controlCard">
-      <div class="card-title"><span>타격 조건 조절</span></div>
+      <div class="card-title"><span>타격 및 시뮬레이션 조건</span></div>
+
+      <div class="control-row" id="powerControl">
+        <div class="control-label">
+          <span>타격 파워 (스트로크 세기)</span>
+          <strong id="powerVal" style="color:var(--green);">65% (중강타)</strong>
+        </div>
+        <input type="range" id="powerSlider" min="15" max="100" value="65">
+      </div>
 
       <div class="control-row" id="thicknessControl">
         <div class="control-label">
-          <span>제1적구 두께</span>
-          <strong id="thicknessVal" style="color:var(--accent);">1/2 (50% - 기본 분리각 30°)</strong>
+          <span>제1적구 두께 (공식 가이드 기준)</span>
+          <strong id="thicknessVal" style="color:var(--accent);">1/2 (50% · 기본 30°)</strong>
         </div>
         <input type="range" id="thicknessSlider" min="1" max="8" value="4">
       </div>
 
       <div class="control-row" id="strokeControl">
         <div class="control-label">
-          <span>상하 당점 (밀어치기 / 끌어치기)</span>
-          <strong id="strokeVal" style="color:var(--accent-warm);">중단 (0 - 30도 법칙)</strong>
+          <span>상하 당점 (끌어치기 / 밀어치기)</span>
+          <strong id="strokeVal" style="color:var(--accent-warm);">중단 (0)</strong>
         </div>
         <input type="range" id="strokeSlider" min="-3" max="3" value="0">
       </div>
@@ -393,9 +453,9 @@
           <div class="tip-cross-v"></div>
           <div class="tip-dot" id="tipDot"></div>
         </div>
-        <div style="font-size:0.83rem; color:#cbd5e1; line-height:1.45;">
+        <div style="font-size:0.82rem; color:#cbd5e1; line-height:1.42;">
           <div><strong>수구 당점:</strong> <span id="tipText" style="color:var(--accent-warm);">중앙 (무회전)</span></div>
-          <div style="color:#94a3b8; font-size:0.78rem; margin-top:3px;">흰 공을 터치해 상·하·좌·우 회전(팁)을 조절하세요.</div>
+          <div style="color:#94a3b8; font-size:0.76rem; margin-top:2px;">흰 공 터치: 상·하(밀어/끌어치기), 좌·우(회전 팁)</div>
         </div>
       </div>
     </div>
@@ -407,29 +467,46 @@
   const canvas = document.getElementById('tableCanvas');
   const ctx = canvas.getContext('2d');
 
-  // 논리 좌표계: 당구대 내경 800 x 400 (8 x 4 포인트 비율, 1포인트 = 100)
+  // 당구대 내경 800 x 400 (8 x 4 다이아몬드 포인트 비율)
   const TABLE_W = 800;
   const TABLE_H = 400;
-  const FRAME = 44; // 쿠션 프레임 두께
+  const FRAME = 44;
   const LOGICAL_W = TABLE_W + FRAME * 2;
   const LOGICAL_H = TABLE_H + FRAME * 2;
   const BALL_R = 13;
 
-  // 상태 관리
+  function makeBall(x, y, color, label) {
+    return { x, y, vx: 0, vy: 0, spinX: 0, spinY: 0, color, label };
+  }
+
   const state = {
-    mode: '4ball', // '4ball' | '3ball' | 'quiz'
+    mode: '4ball', // '4ball' | '3ball' | 'play' | 'quiz'
     sub: '4_angle',
-    thickness: 4, // 1/8 ~ 8/8
-    stroke: 0,    // -3(강한 끌어치기) ~ +3(강한 밀어치기)
-    tipX: 0,      // -3 ~ +3
-    tipY: 0,      // -3 ~ +3
+    playRule: '3ball', // '3ball' | '4ball'
+    power: 65,
+    thickness: 4,
+    stroke: 0,
+    tipX: 0,
+    tipY: 0,
+    aimAngle: -0.35, // 라디안
+    aimingDrag: false,
+    draggingBall: null,
+    isMoving: false,
+    savedRack: null, // '다시 치기'용 스냅샷
     balls: {
-      cue: { x: 220, y: 240, color: '#ffffff', label: '수구' },
-      obj1: { x: 460, y: 200, color: '#ef4444', label: '1적구' },
-      obj2: { x: 640, y: 120, color: '#ef4444', label: '2적구' },
-      obj3: { x: 560, y: 310, color: '#facc15', label: '노란공' }
+      cue: makeBall(220, 240, '#ffffff', '수구'),
+      obj1: makeBall(460, 200, '#ef4444', '1적구'),
+      obj2: makeBall(640, 120, '#facc15', '2적구')
     },
-    dragging: null,
+    shotStats: {
+      cushions: 0,
+      hitObj1: false,
+      hitObj2: false,
+      scoredThisShot: false,
+      score: 0,
+      attempts: 0,
+      resultMsg: ''
+    },
     quiz: {
       total: 0,
       correct: 0,
@@ -450,22 +527,78 @@
       { id: '3_omawashi', name: '3. 앞돌리기 (오마와시)' },
       { id: '3_plus', name: '4. 플러스(+) 시스템' }
     ],
+    'play': [
+      { id: 'play_3ball', name: '3구 실전 연습 (3쿠션+두 적구)' },
+      { id: 'play_4ball', name: '4구 실전 연습 (두 적구 맞추기)' }
+    ],
     'quiz': [
       { id: 'q_all', name: '랜덤 실전 공식 퀴즈' }
     ]
   };
 
-  // Retina 대응 캔버스 크기 조정
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = LOGICAL_W * dpr;
     canvas.height = LOGICAL_H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    render();
   }
   window.addEventListener('resize', resizeCanvas);
 
-  // 서브 메뉴 렌더링
+  function cloneRack() {
+    const b = state.balls;
+    return {
+      cue: { ...b.cue, vx: 0, vy: 0, spinX: 0, spinY: 0 },
+      obj1: { ...b.obj1, vx: 0, vy: 0, spinX: 0, spinY: 0 },
+      obj2: { ...b.obj2, vx: 0, vy: 0, spinX: 0, spinY: 0 },
+      aimAngle: state.aimAngle,
+      power: state.power,
+      tipX: state.tipX,
+      tipY: state.tipY
+    };
+  }
+
+  function restoreRack(snap) {
+    if (!snap) return;
+    state.balls.cue = { ...snap.cue };
+    state.balls.obj1 = { ...snap.obj1 };
+    state.balls.obj2 = { ...snap.obj2 };
+    state.aimAngle = snap.aimAngle;
+    state.power = snap.power;
+    state.tipX = snap.tipX;
+    state.tipY = snap.tipY;
+    state.stroke = snap.tipY;
+    state.isMoving = false;
+    resetShotTracker('같은 배치 준비 완료 — 조준 후 타격하세요');
+    syncControls();
+  }
+
+  function resetShotTracker(msg) {
+    state.shotStats.cushions = 0;
+    state.shotStats.hitObj1 = false;
+    state.shotStats.hitObj2 = false;
+    state.shotStats.scoredThisShot = false;
+    state.shotStats.resultMsg = msg || '';
+    updateHud();
+  }
+
+  function setupNewPlayRack() {
+    const is3 = state.playRule === '3ball';
+    if (is3) {
+      // 뒤돌리기/파이브앤하프 연습용 실전 배치
+      state.balls.cue = makeBall(220, 270, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(170, 140, '#facc15', '1적구');
+      state.balls.obj2 = makeBall(650, 270, '#ef4444', '2적구');
+    } else {
+      state.balls.cue = makeBall(210, 250, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(450, 190, '#ef4444', '1적구');
+      state.balls.obj2 = makeBall(640, 300, '#facc15', '2적구');
+    }
+    state.aimAngle = Math.atan2(state.balls.obj1.y - state.balls.cue.y, state.balls.obj1.x - state.balls.cue.x);
+    state.isMoving = false;
+    state.savedRack = cloneRack();
+    resetShotTracker(is3 ? '3구 규칙: 1적구·2적구 접촉 + 3쿠션 이상' : '4구 규칙: 흰 공으로 두 적구를 모두 맞히세요');
+  }
+
   function renderSubPills() {
     const container = document.getElementById('subPills');
     container.innerHTML = '';
@@ -479,89 +612,95 @@
       btn.textContent = item.name;
       btn.onclick = () => {
         state.sub = item.id;
-        setupPresetForSub();
+        if (state.mode === 'play') {
+          state.playRule = item.id === 'play_4ball' ? '4ball' : '3ball';
+          setupNewPlayRack();
+        } else {
+          setupPresetForMode();
+        }
         renderSubPills();
-        render();
+        updateHud();
       };
       container.appendChild(btn);
     });
   }
 
-  // 공식별 기본 공 위치 세팅
-  function setupPresetForSub() {
+  function setupPresetForMode() {
+    const isPlay = state.mode === 'play';
     const isQuiz = state.mode === 'quiz';
+    state.isMoving = false;
+
+    document.getElementById('playActions').classList.toggle('hidden', !isPlay);
     document.getElementById('quizPanel').classList.toggle('hidden', !isQuiz);
     document.getElementById('controlCard').classList.toggle('hidden', isQuiz);
-    document.getElementById('dragHint').classList.toggle('hidden', isQuiz);
 
     if (isQuiz) {
       generateQuiz();
       return;
     }
 
+    if (isPlay) {
+      state.playRule = state.sub === 'play_4ball' ? '4ball' : '3ball';
+      setupNewPlayRack();
+      return;
+    }
+
     if (state.sub === '4_angle') {
-      state.balls.cue = { x: 220, y: 260, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 460, y: 200, color: '#ef4444', label: '1적구' };
-      state.balls.obj2 = { x: 640, y: 310, color: '#ef4444', label: '2적구' };
+      state.balls.cue = makeBall(220, 260, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(460, 200, '#ef4444', '1적구');
+      state.balls.obj2 = makeBall(640, 310, '#facc15', '2적구');
       state.thickness = 4;
       state.stroke = 0;
     } else if (state.sub === '4_draw_follow') {
-      state.balls.cue = { x: 240, y: 220, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 480, y: 220, color: '#ef4444', label: '1적구' };
-      state.balls.obj2 = { x: 340, y: 100, color: '#ef4444', label: '2적구' };
+      state.balls.cue = makeBall(240, 220, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(480, 220, '#ef4444', '1적구');
+      state.balls.obj2 = makeBall(340, 100, '#facc15', '2적구');
       state.thickness = 6;
       state.stroke = -2;
     } else if (state.sub === '4_bank') {
-      state.balls.cue = { x: 200, y: 300, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 600, y: 260, color: '#ef4444', label: '목적구' };
+      state.balls.cue = makeBall(200, 300, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(600, 260, '#ef4444', '목적구');
+      state.balls.obj2 = makeBall(680, 140, '#facc15', '보조구');
     } else if (state.sub === '3_five_half') {
-      // 수구수 50 -> 1쿠션 30 -> 3쿠션 20
-      state.balls.cue = { x: 650, y: 340, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 500, y: 0, color: '#facc15', label: '1C조준' }; // 상단 쿠션 조준점
-      state.balls.obj2 = { x: 680, y: 290, color: '#ef4444', label: '2적구' };
+      state.balls.cue = makeBall(650, 340, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(500, 0, '#facc15', '1C조준');
+      state.balls.obj2 = makeBall(680, 290, '#ef4444', '2적구');
     } else if (state.sub === '3_ura') {
-      state.balls.cue = { x: 220, y: 260, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 170, y: 120, color: '#facc15', label: '1적구' };
-      state.balls.obj2 = { x: 670, y: 280, color: '#ef4444', label: '2적구' };
+      state.balls.cue = makeBall(220, 260, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(170, 120, '#facc15', '1적구');
+      state.balls.obj2 = makeBall(670, 280, '#ef4444', '2적구');
     } else if (state.sub === '3_omawashi') {
-      state.balls.cue = { x: 220, y: 140, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 160, y: 280, color: '#facc15', label: '1적구' };
-      state.balls.obj2 = { x: 680, y: 130, color: '#ef4444', label: '2적구' };
+      state.balls.cue = makeBall(220, 140, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(160, 280, '#facc15', '1적구');
+      state.balls.obj2 = makeBall(680, 130, '#ef4444', '2적구');
     } else if (state.sub === '3_plus') {
-      state.balls.cue = { x: 200, y: 330, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 100, y: 150, color: '#facc15', label: '1적구' };
-      state.balls.obj2 = { x: 650, y: 320, color: '#ef4444', label: '2적구' };
+      state.balls.cue = makeBall(200, 330, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(100, 150, '#facc15', '1적구');
+      state.balls.obj2 = makeBall(650, 320, '#ef4444', '2적구');
     }
-    syncSliders();
+
+    resetShotTracker('공 드래그로 공식 확인 · 상단 [직접 치기] 탭에서 실전 타격 가능');
+    syncControls();
   }
 
-  function syncSliders() {
+  function syncControls() {
+    document.getElementById('powerSlider').value = state.power;
     document.getElementById('thicknessSlider').value = state.thickness;
     document.getElementById('strokeSlider').value = state.stroke;
-    updateControlLabels();
-  }
 
-  function updateControlLabels() {
+    const pLabel = state.power < 35 ? '약타' : (state.power < 72 ? '중강타' : '강타');
+    document.getElementById('powerVal').textContent = `${state.power}% (${pLabel})`;
+
     const tMap = {
-      1: '1/8 (아주 얇게 · 분리각 약 12°)',
-      2: '2/8 (1/4 두께 · 분리각 약 20°)',
-      3: '3/8 (약간 얇게 · 분리각 약 26°)',
-      4: '4/8 (1/2 절반 · 황금각 30°)',
-      5: '5/8 (약간 두껍게 · 분리각 약 34°)',
-      6: '6/8 (3/4 두께 · 분리각 약 40°)',
-      7: '7/8 (아주 두껍게 · 직진성 강함)',
-      8: '8/8 (정면 · 밀어/끌어치기 전용)'
+      1: '1/8 (얇게 · ~12°)', 2: '2/8 (1/4 · ~20°)', 3: '3/8 (~26°)',
+      4: '4/8 (1/2 · 30°)', 5: '5/8 (~34°)', 6: '6/8 (3/4 · ~40°)',
+      7: '7/8 (두껍게)', 8: '8/8 (정면)'
     };
     document.getElementById('thicknessVal').textContent = tMap[state.thickness];
 
     const sMap = {
-      '-3': '하단 3팁 (강한 끌어치기)',
-      '-2': '하단 2팁 (중간 끌어치기)',
-      '-1': '하단 1팁 (약한 끌어치기)',
-      '0': '중단 (무회전 · 30° 법칙 기준)',
-      '1': '상단 1팁 (자연스러운 구름)',
-      '2': '상단 2팁 (중간 밀어치기)',
-      '3': '상단 3팁 (강한 밀어치기)'
+      '-3': '하단 3팁 (강한 끌어치기)', '-2': '하단 2팁 (끌어치기)', '-1': '하단 1팁 (약한 끌어치기)',
+      '0': '중단 (0)', '1': '상단 1팁', '2': '상단 2팁 (밀어치기)', '3': '상단 3팁 (강한 밀어치기)'
     };
     document.getElementById('strokeVal').textContent = sMap[state.stroke];
 
@@ -574,23 +713,217 @@
     document.getElementById('tipText').textContent = (state.tipX === 0 && state.tipY === 0) ? '중앙 (무회전)' : `${vStr}${hStr}`;
   }
 
-  // 당구대 그리기 (8x4 다이아몬드 포인트 포함)
+  function updateHud() {
+    const modeNames = {
+      '4ball': '4구 공식 가이드',
+      '3ball': '3구 시스템 가이드',
+      'play': state.playRule === '3ball' ? '실전 치기 · 3구 규칙' : '실전 치기 · 4구 규칙',
+      'quiz': '실전 배치 퀴즈'
+    };
+    document.getElementById('hudRule').textContent = `모드: ${modeNames[state.mode]}`;
+
+    const s = state.shotStats;
+    const reqCushion = state.playRule === '3ball' ? '3+' : '0+';
+    document.getElementById('hudTracker').textContent =
+      `쿠션: ${s.cushions}/${reqCushion} · 1적구: ${s.hitObj1 ? 'O' : '-'} · 2적구: ${s.hitObj2 ? 'O' : '-'}`;
+
+    document.getElementById('hitScoreBadge').textContent = `득점: ${s.score} (시도 ${s.attempts})`;
+
+    const banner = document.getElementById('shotBanner');
+    if (s.resultMsg) {
+      banner.textContent = s.resultMsg;
+    } else if (state.mode === 'play') {
+      banner.textContent = state.isMoving ? '공이 구르는 중...' : '수구 뒤를 당겨 조준 후 떼면 발사됩니다!';
+    } else {
+      banner.textContent = '공을 드래그하면 수치가 실시간 계산됩니다';
+    }
+  }
+
+  // 실제 타격 실행
+  function strikeCueBall() {
+    if (state.isMoving || state.mode === 'quiz') return;
+    if (state.mode !== 'play') {
+      // 학습 탭에서 바로 칠 때는 현재 배치 스냅샷 저장 후 실행
+      state.savedRack = cloneRack();
+    } else {
+      state.savedRack = cloneRack();
+    }
+
+    const speed = (state.power / 100) * 16.5 + 2.5;
+    const cue = state.balls.cue;
+    cue.vx = Math.cos(state.aimAngle) * speed;
+    cue.vy = Math.sin(state.aimAngle) * speed;
+    // tipX: 좌(-) / 우(+), tipY: 상(+) / 하(-)
+    cue.spinX = state.tipX * 0.45;
+    cue.spinY = -state.tipY * 0.45;
+
+    state.isMoving = true;
+    state.shotStats.attempts++;
+    resetShotTracker('타격 진행 중... 쿠션 및 적구 접촉 추적 중');
+  }
+
+  // 서브스테핑 물리 루프
+  function stepPhysics() {
+    if (!state.isMoving) return;
+
+    const SUBSTEPS = 8;
+    const balls = [state.balls.cue, state.balls.obj1, state.balls.obj2];
+    const cue = state.balls.cue;
+
+    let anyMoving = false;
+
+    for (let step = 0; step < SUBSTEPS; step++) {
+      for (const b of balls) {
+        b.x += b.vx / SUBSTEPS;
+        b.y += b.vy / SUBSTEPS;
+
+        // 상/하 회전(spinY)에 따른 수구 가속/감속 커브 효과
+        if (b === cue && (Math.abs(b.vx) > 0.1 || Math.abs(b.vy) > 0.1)) {
+          const speedMag = Math.hypot(b.vx, b.vy);
+          const dirX = b.vx / speedMag;
+          const dirY = b.vy / speedMag;
+          b.vx += dirX * (b.spinY * 0.012) / SUBSTEPS;
+          b.vy += dirY * (b.spinY * 0.012) / SUBSTEPS;
+        }
+
+        // 쿠션 충돌 (좌 x=0, 우 x=TABLE_W, 상 y=0, 하 y=TABLE_H)
+        let hitWall = false;
+        if (b.x - BALL_R < 0) {
+          b.x = BALL_R;
+          // 사이드 스핀(spinX)에 따른 반사각 편차
+          b.vy += (b.spinX * 0.35);
+          b.vx = Math.abs(b.vx) * 0.86;
+          b.spinX *= 0.65;
+          hitWall = true;
+        } else if (b.x + BALL_R > TABLE_W) {
+          b.x = TABLE_W - BALL_R;
+          b.vy -= (b.spinX * 0.35);
+          b.vx = -Math.abs(b.vx) * 0.86;
+          b.spinX *= 0.65;
+          hitWall = true;
+        }
+
+        if (b.y - BALL_R < 0) {
+          b.y = BALL_R;
+          b.vx -= (b.spinX * 0.35);
+          b.vy = Math.abs(b.vy) * 0.86;
+          b.spinX *= 0.65;
+          hitWall = true;
+        } else if (b.y + BALL_R > TABLE_H) {
+          b.y = TABLE_H - BALL_R;
+          b.vx += (b.spinX * 0.35);
+          b.vy = -Math.abs(b.vy) * 0.86;
+          b.spinX *= 0.65;
+          hitWall = true;
+        }
+
+        if (hitWall && b === cue) {
+          state.shotStats.cushions++;
+          updateHud();
+        }
+      }
+
+      // 공-공 충돌
+      for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) {
+          const a = balls[i];
+          const c = balls[j];
+          const dx = c.x - a.x;
+          const dy = c.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = BALL_R * 2;
+
+          if (dist > 0 && dist < minDist) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (minDist - dist) * 0.5;
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            c.x += nx * overlap;
+            c.y += ny * overlap;
+
+            const rvx = c.vx - a.vx;
+            const rvy = c.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+
+            if (velAlongNormal < 0) {
+              const restitution = 0.94;
+              const impulse = -(1 + restitution) * velAlongNormal * 0.5;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              c.vx += impulse * nx;
+              c.vy += impulse * ny;
+
+              if (a === cue || c === cue) {
+                const target = a === cue ? c : a;
+                if (target === state.balls.obj1) state.shotStats.hitObj1 = true;
+                if (target === state.balls.obj2) state.shotStats.hitObj2 = true;
+                updateHud();
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 구름 마찰 감속
+    for (const b of balls) {
+      b.vx *= 0.991;
+      b.vy *= 0.991;
+      if (Math.hypot(b.vx, b.vy) < 0.06) {
+        b.vx = 0;
+        b.vy = 0;
+      } else {
+        anyMoving = true;
+      }
+    }
+
+    if (!anyMoving) {
+      state.isMoving = false;
+      evaluateShotResult();
+    }
+  }
+
+  function evaluateShotResult() {
+    const s = state.shotStats;
+    const rule = state.mode === 'play' ? state.playRule : (state.mode === '3ball' ? '3ball' : '4ball');
+    const bothHit = s.hitObj1 && s.hitObj2;
+
+    if (rule === '3ball') {
+      if (bothHit && s.cushions >= 3) {
+        s.score++;
+        s.scoredThisShot = true;
+        s.resultMsg = `🎉 3구 득점 성공! (쿠션 ${s.cushions}회 · 두 적구 접촉)`;
+      } else if (!bothHit) {
+        s.resultMsg = `노골(파울): 두 적구 모두 접촉 필요 (1적구 ${s.hitObj1 ? 'O' : 'X'}, 2적구 ${s.hitObj2 ? 'O' : 'X'})`;
+      } else {
+        s.resultMsg = `노골: 쿠션 ${s.cushions}회 (3쿠션 이상 필요) — '다시 치기'로 도전해 보세요`;
+      }
+    } else {
+      if (bothHit) {
+        s.score++;
+        s.scoredThisShot = true;
+        s.resultMsg = `🎉 4구 득점 성공! (쿠션 ${s.cushions}회 · 두 적구 모두 명중)`;
+      } else {
+        s.resultMsg = `아쉽습니다! 두 적구를 모두 맞혀야 득점합니다 (1적구 ${s.hitObj1 ? 'O' : 'X'}, 2적구 ${s.hitObj2 ? 'O' : 'X'})`;
+      }
+    }
+    updateHud();
+  }
+
+  // 당구대 및 가이드/에임 렌더링
   function drawTable() {
     ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-    // 나무 프레임
     ctx.fillStyle = '#4a2e1b';
     roundRect(ctx, 0, 0, LOGICAL_W, LOGICAL_H, 14, true, false);
 
-    // 쿠션 고무 테두리
     ctx.fillStyle = '#083f52';
     ctx.fillRect(FRAME - 8, FRAME - 8, TABLE_W + 16, TABLE_H + 16);
 
-    // 라사지 (당구대 천)
     ctx.fillStyle = '#0d5c75';
     ctx.fillRect(FRAME, FRAME, TABLE_W, TABLE_H);
 
-    // 가이드 보조선 (연한 포인트 격자)
     ctx.strokeStyle = 'rgba(255,255,255,0.07)';
     ctx.lineWidth = 1;
     for (let i = 1; i < 8; i++) {
@@ -602,20 +935,16 @@
       ctx.beginPath(); ctx.moveTo(FRAME, y); ctx.lineTo(FRAME + TABLE_W, y); ctx.stroke();
     }
 
-    // 다이아몬드 포인트 & 파이브 앤 하프 숫자 표기
     const topNums = ['80', '70', '60', '50', '40', '30', '20', '10', '0'];
     const botNums = ['-', '70', '60', '50', '40', '30', '20', '10', '0'];
-
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     for (let i = 0; i <= 8; i++) {
       const x = FRAME + i * 100;
-      // 상단/하단 포인트 마커
       drawDiamond(x, FRAME / 2 - 4);
       drawDiamond(x, FRAME + TABLE_H + FRAME / 2 + 4);
-
-      if (state.mode === '3ball' || state.mode === 'quiz') {
+      if (state.mode === '3ball' || state.mode === 'quiz' || (state.mode === 'play' && state.playRule === '3ball')) {
         ctx.fillStyle = '#fbbf24';
         ctx.font = 'bold 11px sans-serif';
         ctx.fillText(topNums[i], x, 13);
@@ -627,13 +956,11 @@
       const y = FRAME + j * 100;
       drawDiamond(FRAME / 2 - 4, y);
       drawDiamond(FRAME + TABLE_W + FRAME / 2 + 4, y);
-
-      if ((state.mode === '3ball' || state.mode === 'quiz') && j > 0 && j < 4) {
-        const val = j * 10;
+      if ((state.mode === '3ball' || state.mode === 'quiz' || (state.mode === 'play' && state.playRule === '3ball')) && j > 0 && j < 4) {
         ctx.fillStyle = '#38bdf8';
         ctx.font = 'bold 11px sans-serif';
-        ctx.fillText(val.toString(), 13, y);
-        ctx.fillText((50 - j * 10).toString(), LOGICAL_W - 13, y);
+        ctx.fillText(String(j * 10), 13, y);
+        ctx.fillText(String(50 - j * 10), LOGICAL_W - 13, y);
       }
     }
   }
@@ -664,9 +991,7 @@
   function drawBall(b, isTargetPoint = false) {
     const cx = FRAME + b.x;
     const cy = FRAME + b.y;
-
     if (isTargetPoint) {
-      // 3구 조준점 마커
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -674,17 +999,15 @@
       ctx.stroke();
       ctx.fillStyle = '#facc15';
       ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('1C 조준', cx, cy - 16);
+      ctx.fillText(b.label, cx, cy - 16);
       return;
     }
 
-    // 그림자
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.beginPath();
     ctx.arc(cx + 2, cy + 3, BALL_R, 0, Math.PI * 2);
     ctx.fill();
 
-    // 공 본체
     const grad = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, BALL_R);
     if (b.color === '#ffffff') {
       grad.addColorStop(0, '#ffffff');
@@ -701,7 +1024,6 @@
     ctx.arc(cx, cy, BALL_R, 0, Math.PI * 2);
     ctx.fill();
 
-    // 라벨
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText(b.label, cx, cy - BALL_R - 8);
@@ -731,14 +1053,39 @@
     ctx.restore();
   }
 
-  // 공식별 궤적 및 텍스트 업데이트
-  function updateSimulation() {
+  function drawAimCue() {
+    if (state.isMoving || state.mode === 'quiz') return;
+    const cue = state.balls.cue;
+    const dx = Math.cos(state.aimAngle);
+    const dy = Math.sin(state.aimAngle);
+
+    // 조준 가이드라인
+    drawLine(cue.x, cue.y, cue.x + dx * 280, cue.y + dy * 280, 'rgba(255,255,255,0.55)', true, 2);
+
+    // 큐대 시각화 (수구 뒤쪽, 파워에 따라 뒤로 물러남)
+    const pullBack = 18 + (state.power / 100) * 42;
+    const tipX = cue.x - dx * pullBack;
+    const tipY = cue.y - dy * pullBack;
+    const buttX = cue.x - dx * (pullBack + 140);
+    const buttY = cue.y - dy * (pullBack + 140);
+
+    ctx.save();
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(FRAME + tipX, FRAME + tipY);
+    ctx.lineTo(FRAME + buttX, FRAME + buttY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function updateGuideInfo() {
     const titleEl = document.getElementById('formulaTitle');
     const tagEl = document.getElementById('formulaTag');
     const exprEl = document.getElementById('formulaExpr');
     const resEl = document.getElementById('formulaResult');
     const descEl = document.getElementById('formulaDesc');
-
     const { cue, obj1, obj2 } = state.balls;
 
     if (state.mode === 'quiz') {
@@ -746,276 +1093,206 @@
       return;
     }
 
-    if (state.sub === '4_angle') {
-      // 4구 분리각 시뮬레이션
-      const dx = obj1.x - cue.x;
-      const dy = obj1.y - cue.y;
-      const baseAngle = Math.atan2(dy, dx);
-
-      // 두께에 따른 기본 분리각 (1/2 두께일 때 30도)
-      const sepDeg = Math.round(10 + (8 - state.thickness) * 5 + state.stroke * 6);
-      const sepRad = (sepDeg * Math.PI) / 180;
-
-      // 제2적구 방향으로 자동 좌/우 분리 방향 결정
-      const cross = dx * (obj2.y - obj1.y) - dy * (obj2.x - obj1.x);
-      const dir = cross >= 0 ? 1 : -1;
-
-      const outAngle = baseAngle + dir * sepRad;
-      const obj1Angle = baseAngle - dir * (Math.PI / 2 - sepRad * 0.6);
-
-      // 입사선
-      drawLine(cue.x, cue.y, obj1.x, obj1.y, '#ffffff', false, 2);
-      // 1적구 진행선
-      drawLine(obj1.x, obj1.y, obj1.x + Math.cos(obj1Angle) * 140, obj1.y + Math.sin(obj1Angle) * 140, '#fca5a5', true, 1.8);
-      // 수구 분리 궤적
-      const endX = obj1.x + Math.cos(outAngle) * 320;
-      const endY = obj1.y + Math.sin(outAngle) * 320;
-      drawLine(obj1.x, obj1.y, endX, endY, '#38bdf8', true, 3);
-
+    if (state.mode === 'play') {
+      drawAimCue();
       drawBall(cue);
       drawBall(obj1);
       drawBall(obj2);
+
+      const deg = Math.round((state.aimAngle * 180) / Math.PI);
+      titleEl.textContent = state.playRule === '3ball' ? '3구 실전 샷 연습' : '4구 실전 샷 연습';
+      tagEl.textContent = '직접 타격';
+      exprEl.textContent = `조준각: ${deg}° · 파워: ${state.power}% · 스핀: (${state.tipX}, ${state.tipY})`;
+      resEl.textContent = state.shotStats.resultMsg || '수구 주변을 드래그해 조준하고 손을 떼면 공이 발사됩니다.';
+      descEl.textContent = '공을 직접 드래그해 위치를 바꿀 수도 있고, 수구 뒤쪽을 잡아당기며 각도와 세기를 맞출 수 있습니다. 실패 시 [방금 배치 다시 치기]로 반복 연습하세요.';
+      return;
+    }
+
+    // 공식 학습 모드 가이드 라인 & 설명
+    if (state.sub === '4_angle') {
+      const dx = obj1.x - cue.x;
+      const dy = obj1.y - cue.y;
+      const baseAngle = Math.atan2(dy, dx);
+      const sepDeg = Math.round(10 + (8 - state.thickness) * 5 + state.stroke * 6);
+      const sepRad = (sepDeg * Math.PI) / 180;
+      const cross = dx * (obj2.y - obj1.y) - dy * (obj2.x - obj1.x);
+      const dir = cross >= 0 ? 1 : -1;
+      const outAngle = baseAngle + dir * sepRad;
+
+      drawLine(cue.x, cue.y, obj1.x, obj1.y, '#ffffff', false, 2);
+      drawLine(obj1.x, obj1.y, obj1.x + Math.cos(outAngle) * 320, obj1.y + Math.sin(outAngle) * 320, '#38bdf8', true, 3);
+      drawBall(cue); drawBall(obj1); drawBall(obj2);
 
       titleEl.textContent = '30도 법칙 & 두께별 분리각';
       tagEl.textContent = '4구 기초';
-      exprEl.textContent = '기본 공식: 중단 무회전 + 1/2 두께 = 30° 분리';
-      resEl.textContent = `예상 분리각: 약 ${sepDeg}° (${dir > 0 ? '우측' : '좌측'} 두께 겨냥)`;
-      descEl.textContent = '수구가 1적구를 맞고 꺾이는 각도는 두께와 상하 당점으로 결정됩니다. 1/2 두께·중단 타격 시 30도로 분리되며, 얇게 칠수록 분리각이 작아지고 두껍게 칠수록 커집니다.';
-    }
-    else if (state.sub === '4_draw_follow') {
+      exprEl.textContent = '중단 무회전 + 1/2 두께 = 30° 분리';
+      resEl.textContent = `예상 분리각: 약 ${sepDeg}° (${dir > 0 ? '우측' : '좌측'} 두께)`;
+      descEl.textContent = '1/2 두께와 중단 타격 기준 약 30도로 분리됩니다. 얇게 칠수록 분리각이 작아지고 두껍게 칠수록 커집니다.';
+    } else if (state.sub === '4_draw_follow') {
       const dx = obj1.x - cue.x;
       const dy = obj1.y - cue.y;
       const baseAngle = Math.atan2(dy, dx);
       const cross = dx * (obj2.y - obj1.y) - dy * (obj2.x - obj1.x);
       const dir = cross >= 0 ? 1 : -1;
+      const ctrlX = obj1.x + Math.cos(baseAngle + dir * 0.45) * 90;
+      const ctrlY = obj1.y + Math.sin(baseAngle + dir * 0.45) * 90;
+      const finalAngle = baseAngle + (state.stroke > 0 ? dir * 0.15 : (state.stroke < 0 ? Math.PI - dir * 0.35 : dir * 0.52));
+      const endX = obj1.x + Math.cos(finalAngle) * 240;
+      const endY = obj1.y + Math.sin(finalAngle) * 240;
 
       drawLine(cue.x, cue.y, obj1.x, obj1.y, '#ffffff', false, 2);
-
-      // 밀어치기(+) vs 끌어치기(-) 포물선 궤적
-      const initAngle = baseAngle + dir * 0.45;
-      const ctrlX = obj1.x + Math.cos(initAngle) * 90;
-      const ctrlY = obj1.y + Math.sin(initAngle) * 90;
-
-      const finalAngle = baseAngle + (state.stroke > 0 ? dir * 0.15 : (state.stroke < 0 ? Math.PI - dir * 0.35 : dir * 0.52));
-      const dist = 240;
-      const endX = obj1.x + Math.cos(finalAngle) * dist;
-      const endY = obj1.y + Math.sin(finalAngle) * dist;
-
       drawCurve(obj1, { x: ctrlX, y: ctrlY }, { x: endX, y: endY }, state.stroke < 0 ? '#f43f5e' : '#10b981', 3);
-
-      drawBall(cue);
-      drawBall(obj1);
-      drawBall(obj2);
+      drawBall(cue); drawBall(obj1); drawBall(obj2);
 
       titleEl.textContent = '밀어치기(오시) & 끌어치기(히끼)';
       tagEl.textContent = '스트로크 응용';
-      exprEl.textContent = '초기 탄젠트 라인(90°) 분리 후 회전에 의한 곡선 진행';
-      const modeName = state.stroke > 0 ? '밀어치기 (전진 회전)' : (state.stroke < 0 ? '끌어치기 (역회전)' : '중단 무회전');
-      resEl.textContent = `현재 타법: ${modeName} · 큐 끝을 부드럽게 밀어 넣으세요`;
-      descEl.textContent = '공이 맞은 직후에는 순간적으로 90도 접선 방향으로 튕겨 나간 뒤, 상하 회전력이 살아나며 포물선을 그립니다. 끌어치기는 큐를 수평에 가깝게 유지해야 미스큐가 나지 않습니다.';
-    }
-    else if (state.sub === '4_bank') {
-      // 상단 쿠션(y=0) 기준 빈쿠션 입사/반사
-      const hitX = (cue.x + obj1.x) / 2 + state.tipX * 28;
-      const clampedHitX = Math.max(40, Math.min(TABLE_W - 40, hitX));
-
-      drawLine(cue.x, cue.y, clampedHitX, 0, '#ffffff', false, 2.2);
-      // 반사 경로
-      const dx1 = clampedHitX - cue.x;
-      const dy1 = -cue.y;
-      const reflectAngle = Math.atan2(-dy1, dx1) + state.tipX * 0.14;
-      const endX = clampedHitX + Math.cos(reflectAngle) * 380;
-      const endY = Math.sin(reflectAngle) * 380;
-
-      drawLine(clampedHitX, 0, endX, endY, '#38bdf8', true, 2.8);
-
-      drawBall(cue);
-      drawBall(obj1);
+      exprEl.textContent = '접선 분리 후 상하 회전력에 따른 곡선 궤적';
+      resEl.textContent = state.stroke > 0 ? '밀어치기 (전진 회전)' : (state.stroke < 0 ? '끌어치기 (역회전)' : '중단 무회전');
+      descEl.textContent = '초기 순간 접선 방향으로 튕긴 뒤 회전이 살아나며 포물선을 그립니다. 끌어치기는 큐를 수평에 가깝게 유지하세요.';
+    } else if (state.sub === '4_bank') {
+      const hitX = Math.max(40, Math.min(TABLE_W - 40, (cue.x + obj1.x) / 2 + state.tipX * 28));
+      const reflectAngle = Math.atan2(cue.y, hitX - cue.x) + state.tipX * 0.14;
+      drawLine(cue.x, cue.y, hitX, 0, '#ffffff', false, 2.2);
+      drawLine(hitX, 0, hitX + Math.cos(reflectAngle) * 380, Math.sin(reflectAngle) * 380, '#38bdf8', true, 2.8);
+      drawBall(cue); drawBall(obj1); drawBall(obj2);
 
       titleEl.textContent = '빈쿠션(가락) 입사각·반사각';
       tagEl.textContent = '수비 탈출';
-      exprEl.textContent = '무회전 입사각 = 반사각 (±1팁당 약 반 포인트 회전 보정)';
-      resEl.textContent = `1쿠션 목표 지점: 상단 ${(clampedHitX / 100).toFixed(1)} 포인트`;
-      descEl.textContent = '목적구가 가려져 직접 맞힐 수 없을 때 사용합니다. 무회전 기준 입사각과 반사각이 같으며, 진행 방향 회전을 주면 반사각이 넓어지고 역회전을 주면 좁아집니다.';
-    }
-    else if (state.sub === '3_five_half') {
-      // 파이브 앤 하프: 수구수 - 1쿠션수 = 3쿠션수
+      exprEl.textContent = '무회전 입사각 = 반사각 (±1팁당 약 반 포인트 보정)';
+      resEl.textContent = `1쿠션 목표: 상단 ${(hitX / 100).toFixed(1)} 포인트`;
+      descEl.textContent = '목적구가 가려졌을 때 쿠션을 먼저 맞혀 득점하는 원리입니다. 좌·우 회전 팁으로 반사각을 조절합니다.';
+    } else if (state.sub === '3_five_half') {
       const cueNum = Math.round((800 - cue.x) / 10);
       const firstCushionNum = Math.round((800 - obj1.x) / 10);
       const thirdCushionNum = cueNum - firstCushionNum;
-
-      // 1쿠션(y=0) -> 2쿠션(x=0) -> 3쿠션(y=400) -> 4쿠션
-      const c1 = { x: obj1.x, y: 0 };
-      const c2Y = Math.max(40, Math.min(360, (firstCushionNum * 6.5) + 40));
-      const c2 = { x: 0, y: c2Y };
+      const c2Y = Math.max(40, Math.min(360, firstCushionNum * 6.5 + 40));
       const c3X = Math.max(20, Math.min(780, 800 - thirdCushionNum * 10));
-      const c3 = { x: c3X, y: TABLE_H };
-      const c4 = { x: TABLE_W, y: Math.max(40, c3X * 0.45) };
 
-      drawLine(cue.x, cue.y, c1.x, c1.y, '#ffffff', false, 2);
-      drawLine(c1.x, c1.y, c2.x, c2.y, '#38bdf8', true, 2.5);
-      drawLine(c2.x, c2.y, c3.x, c3.y, '#38bdf8', true, 2.5);
-      drawLine(c3.x, c3.y, c4.x, c4.y, '#10b981', true, 2.2);
+      drawLine(cue.x, cue.y, obj1.x, 0, '#ffffff', false, 2);
+      drawLine(obj1.x, 0, 0, c2Y, '#38bdf8', true, 2.5);
+      drawLine(0, c2Y, c3X, TABLE_H, '#38bdf8', true, 2.5);
+      drawLine(c3X, TABLE_H, TABLE_W, Math.max(40, c3X * 0.45), '#10b981', true, 2.2);
 
-      drawBall(cue);
-      drawBall(obj1, true);
-      drawBall(obj2);
-
+      drawBall(cue); drawBall(obj1, true); drawBall(obj2);
       titleEl.textContent = '파이브 앤 하프 시스템 (Five & Half)';
       tagEl.textContent = '3쿠션 대표 공식';
-      exprEl.textContent = '공식: 수구수(코너 기준) - 1쿠션수 = 3쿠션 도착수';
-      resEl.textContent = `수구수(${cueNum}) - 1쿠션(${firstCushionNum}) = 3쿠션(${thirdCushionNum})`;
-      descEl.textContent = '빈쿠션 대회전의 절대 기준입니다. 상단 2~3팁(진행 회전)과 일정한 스트로크로 1쿠션 포인트를 겨냥하면 계산된 3쿠션 포인트로 정확히 떨어집니다.';
-    }
-    else if (state.sub === '3_ura') {
-      // 뒤돌리기: 1적구수 + 코너 보정 = 3쿠션수
+      exprEl.textContent = '공식: 수구수 - 1쿠션수 = 3쿠션 도착수';
+      resEl.textContent = `수구(${cueNum}) - 1쿠션(${firstCushionNum}) = 3쿠션(${thirdCushionNum})`;
+      descEl.textContent = '상단 2~3팁 진행 회전과 일정한 스트로크로 1쿠션 포인트를 겨냥하면 계산된 3쿠션 지점으로 향합니다.';
+    } else if (state.sub === '3_ura') {
       const obj1Num = Math.round(obj1.y / 10);
-      const cueAngleBonus = cue.y > obj1.y ? 10 : 5;
-      const thirdNum = obj1Num + cueAngleBonus;
-
+      const bonus = cue.y > obj1.y ? 10 : 5;
+      const thirdNum = obj1Num + bonus;
       drawLine(cue.x, cue.y, obj1.x, obj1.y, '#ffffff', false, 2);
-      const c1 = { x: 0, y: Math.max(30, obj1.y - 45) };
-      const c2 = { x: Math.min(350, 140 + thirdNum * 3), y: 0 };
-      const c3 = { x: TABLE_W, y: Math.min(360, thirdNum * 6.5) };
+      drawLine(obj1.x, obj1.y, 0, Math.max(30, obj1.y - 45), '#38bdf8', true, 2.5);
+      drawLine(0, Math.max(30, obj1.y - 45), Math.min(350, 140 + thirdNum * 3), 0, '#38bdf8', true, 2.5);
+      drawLine(Math.min(350, 140 + thirdNum * 3), 0, TABLE_W, Math.min(360, thirdNum * 6.5), '#10b981', true, 2.5);
 
-      drawLine(obj1.x, obj1.y, c1.x, c1.y, '#38bdf8', true, 2.5);
-      drawLine(c1.x, c1.y, c2.x, c2.y, '#38bdf8', true, 2.5);
-      drawLine(c2.x, c2.y, c3.x, c3.y, '#10b981', true, 2.5);
-
-      drawBall(cue);
-      drawBall(obj1);
-      drawBall(obj2);
-
+      drawBall(cue); drawBall(obj1); drawBall(obj2);
       titleEl.textContent = '뒤돌리기 (우라마와시)';
       tagEl.textContent = '3쿠션 기본기';
       exprEl.textContent = '공식: 1적구 위치수 + 입사각 보정 = 3쿠션 위치';
-      resEl.textContent = `1적구(${obj1Num}) + 입사보정(${cueAngleBonus}) → 3쿠션 약 ${thirdNum} 지점`;
-      descEl.textContent = '3쿠션에서 가장 빈도가 높은 초이스입니다. 1적구를 1/2 내외 두께로 맞추고 상단 회전(2~3팁)을 주면 1·2쿠션을 돌아 반대편 장쿠션(3쿠션)으로 크게 회전합니다.';
-    }
-    else if (state.sub === '3_omawashi') {
-      // 앞돌리기: 수구수 + 1적구수 = 3쿠션수
+      resEl.textContent = `1적구(${obj1Num}) + 보정(${bonus}) → 3쿠션 약 ${thirdNum} 지점`;
+      descEl.textContent = '1적구를 1/2 내외 두께와 상단 회전(2~3팁)으로 맞춰 1·2쿠션을 돌아 반대편 장쿠션으로 회전시킵니다.';
+    } else if (state.sub === '3_omawashi') {
       const cueNum = Math.round((400 - cue.y) / 10);
       const objNum = Math.round((400 - obj1.y) / 10);
       const sum = cueNum + objNum;
-
       drawLine(cue.x, cue.y, obj1.x, obj1.y, '#ffffff', false, 2);
-      const c1 = { x: 0, y: Math.min(370, obj1.y + 45) };
-      const c2 = { x: Math.min(420, 160 + sum * 4), y: TABLE_H };
-      const c3 = { x: TABLE_W, y: Math.max(40, 400 - sum * 5.5) };
+      drawLine(obj1.x, obj1.y, 0, Math.min(370, obj1.y + 45), '#38bdf8', true, 2.5);
+      drawLine(0, Math.min(370, obj1.y + 45), Math.min(420, 160 + sum * 4), TABLE_H, '#38bdf8', true, 2.5);
+      drawLine(Math.min(420, 160 + sum * 4), TABLE_H, TABLE_W, Math.max(40, 400 - sum * 5.5), '#10b981', true, 2.5);
 
-      drawLine(obj1.x, obj1.y, c1.x, c1.y, '#38bdf8', true, 2.5);
-      drawLine(c1.x, c1.y, c2.x, c2.y, '#38bdf8', true, 2.5);
-      drawLine(c2.x, c2.y, c3.x, c3.y, '#10b981', true, 2.5);
-
-      drawBall(cue);
-      drawBall(obj1);
-      drawBall(obj2);
-
+      drawBall(cue); drawBall(obj1); drawBall(obj2);
       titleEl.textContent = '앞돌리기 (오마와시)';
       tagEl.textContent = '3쿠션 기본기';
       exprEl.textContent = '공식: 수구 출발수 + 1적구 위치수 = 3쿠션 도착수';
       resEl.textContent = `수구(${cueNum}) + 1적구(${objNum}) = 3쿠션 목표(${sum})`;
-      descEl.textContent = '1적구의 안쪽을 맞춰 단쿠션-장쿠션-장쿠션으로 크게 돌리는 기술입니다. 너무 얇게 맞으면 길어지고(오버), 두껍게 맞으면 짧아집니다.';
-    }
-    else if (state.sub === '3_plus') {
-      // 플러스 시스템: 수구수 + 1쿠션수 = 3쿠션수
+      descEl.textContent = '1적구 안쪽을 맞춰 단쿠션-장쿠션-장쿠션으로 크게 도는 공식입니다. 두께가 얇으면 길어지고 두꺼우면 짧아집니다.';
+    } else if (state.sub === '3_plus') {
       const cueVal = Math.round((400 - cue.y) / 10);
       const c1Val = Math.round((400 - obj1.y) / 10);
       const resVal = cueVal + c1Val;
-
       drawLine(cue.x, cue.y, 0, obj1.y, '#ffffff', false, 2);
-      const c2 = { x: Math.min(350, 120 + resVal * 4), y: 0 };
-      const c3 = { x: TABLE_W, y: Math.min(370, resVal * 6) };
+      drawLine(0, obj1.y, Math.min(350, 120 + resVal * 4), 0, '#38bdf8', true, 2.5);
+      drawLine(Math.min(350, 120 + resVal * 4), 0, TABLE_W, Math.min(370, resVal * 6), '#10b981', true, 2.5);
 
-      drawLine(0, obj1.y, c2.x, c2.y, '#38bdf8', true, 2.5);
-      drawLine(c2.x, c2.y, c3.x, c3.y, '#10b981', true, 2.5);
-
-      drawBall(cue);
-      drawBall(obj1, true);
-      drawBall(obj2);
-
+      drawBall(cue); drawBall(obj1, true); drawBall(obj2);
       titleEl.textContent = '플러스(+) 시스템';
       tagEl.textContent = '짧은 궤적 계산';
       exprEl.textContent = '공식: 수구수 + 1쿠션수 = 3쿠션 도착수 (투팁 기준)';
       resEl.textContent = `수구(${cueVal}) + 1쿠션(${c1Val}) = 3쿠션(${resVal})`;
-      descEl.textContent = '단쿠션을 먼저 맞혀 반대편 장쿠션으로 보내는 공식입니다. 파이브 앤 하프와 반대로 덧셈 공식을 사용하며, 투팁(2팁) 회전을 기준으로 계산합니다.';
+      descEl.textContent = '단쿠션을 먼저 맞혀 반대편 장쿠션으로 보내는 공식입니다. 투팁 회전을 기준으로 합산합니다.';
     }
   }
 
-  // 랜덤 퀴즈 생성기
+  // 퀴즈 로직
   function generateQuiz() {
     state.quiz.answered = false;
     document.getElementById('quizFeedback').innerHTML = '';
-
-    const types = ['five_half', 'angle_30', 'plus_sys', 'ura_sys'];
+    const types = ['five_half', 'plus_sys', 'angle_30', 'ura_sys'];
     const pick = types[Math.floor(Math.random() * types.length)];
 
     if (pick === 'five_half') {
       const cueNum = [40, 50, 60, 70][Math.floor(Math.random() * 4)];
       const thirdNum = [10, 20, 30][Math.floor(Math.random() * 3)];
       const ans = cueNum - thirdNum;
-
-      state.balls.cue = { x: 800 - cueNum * 10, y: 340, color: '#ffffff', label: '수구' };
-      state.balls.obj2 = { x: 800 - thirdNum * 10, y: 375, color: '#ef4444', label: '목표(3C)' };
-
+      state.balls.cue = makeBall(800 - cueNum * 10, 340, '#ffffff', '수구');
+      state.balls.obj2 = makeBall(800 - thirdNum * 10, 375, '#ef4444', '목표(3C)');
       state.quiz.current = {
         type: 'five_half',
         title: '[3구 퀴즈] 파이브 앤 하프 1쿠션 찾기',
         expr: `수구수 ${cueNum}에서 3쿠션 지점 ${thirdNum}으로 보내려면?`,
-        desc: `수구수(${cueNum}) - 1쿠션수(?) = 3쿠션수(${thirdNum}) 공식을 적용하세요.`,
+        desc: `수구수(${cueNum}) - 1쿠션수(?) = 3쿠션수(${thirdNum})`,
         answer: `${ans}`,
         options: shuffle([`${ans}`, `${ans + 10}`, `${ans - 10}`, `${cueNum + thirdNum}`]),
-        explain: `정답은 <strong>${ans}</strong>입니다. 파이브 앤 하프 공식(수구수 ${cueNum} - 1쿠션 ${ans} = 3쿠션 ${thirdNum})에 따라 상단 1쿠션 ${ans} 포인트를 겨냥합니다.`,
-        cueNum, ans, thirdNum
+        explain: `정답은 <strong>${ans}</strong>입니다. ${cueNum} - ${ans} = ${thirdNum} 공식을 적용합니다.`,
+        ans
       };
     } else if (pick === 'plus_sys') {
       const cueVal = [10, 15, 20][Math.floor(Math.random() * 3)];
       const c1Val = [10, 15, 20, 25][Math.floor(Math.random() * 4)];
       const ans = cueVal + c1Val;
-
-      state.balls.cue = { x: 220, y: 400 - cueVal * 10, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 0, y: 400 - c1Val * 10, color: '#facc15', label: '1C' };
-
+      state.balls.cue = makeBall(220, 400 - cueVal * 10, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(0, 400 - c1Val * 10, '#facc15', '1C');
       state.quiz.current = {
         type: 'plus_sys',
         title: '[3구 퀴즈] 플러스(+) 시스템 3쿠션 예측',
-        expr: `수구수 ${cueVal}에서 좌측 1쿠션 ${c1Val} 지점을 투팁으로 쳤을 때 3쿠션 도착수는?`,
-        desc: '플러스 시스템은 수구수와 1쿠션수의 합으로 3쿠션 지점을 계산합니다.',
+        expr: `수구수 ${cueVal}에서 좌측 1쿠션 ${c1Val} 지점을 투팁으로 치면?`,
+        desc: '수구수 + 1쿠션수 = 3쿠션 도착수',
         answer: `${ans}`,
         options: shuffle([`${ans}`, `${ans + 10}`, `${Math.abs(cueVal - c1Val) + 10}`, `${ans - 5}`]),
-        explain: `정답은 <strong>${ans}</strong>입니다. 플러스 시스템 공식(${cueVal} + ${c1Val} = ${ans})에 따라 우측 장쿠션 ${ans} 라인으로 진행합니다.`,
-        cueVal, c1Val, ans
+        explain: `정답은 <strong>${ans}</strong>입니다. ${cueVal} + ${c1Val} = ${ans}로 계산됩니다.`,
+        ans
       };
     } else if (pick === 'angle_30') {
-      state.balls.cue = { x: 220, y: 240, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 480, y: 200, color: '#ef4444', label: '1적구' };
-      state.balls.obj2 = { x: 650, y: 300, color: '#ef4444', label: '2적구' };
-
+      state.balls.cue = makeBall(220, 240, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(480, 200, '#ef4444', '1적구');
+      state.balls.obj2 = makeBall(650, 300, '#facc15', '2적구');
       state.quiz.current = {
         type: 'angle_30',
         title: '[4구 퀴즈] 황금 분리각(30도) 기준 조건',
-        expr: '수구가 1적구를 맞고 정확히 30도로 분리되는 표준 타격 조건은?',
-        desc: '4구 모아치기와 기본 득점의 기준이 되는 표준 조건을 고르세요.',
+        expr: '수구가 1적구를 맞고 약 30도로 분리되는 표준 조건은?',
+        desc: '4구 분리각 계산의 기준이 되는 조합을 고르세요.',
         answer: '중단 무회전 · 1/2 두께',
         options: shuffle(['중단 무회전 · 1/2 두께', '상단 2팁 · 1/4 두께', '하단 2팁 · 3/4 두께', '중단 무회전 · 1/8 두께']),
-        explain: '정답은 <strong>중단 무회전 · 1/2 두께</strong>입니다. 이 기준을 암기해 두면 두께를 더 얇게/두껍게 조절해 분리각을 쉽게 가감할 수 있습니다.'
+        explain: '정답은 <strong>중단 무회전 · 1/2 두께</strong>입니다.'
       };
     } else {
       const obj1Num = [15, 20, 25][Math.floor(Math.random() * 3)];
       const bonus = 10;
       const ans = obj1Num + bonus;
-      state.balls.cue = { x: 250, y: 270, color: '#ffffff', label: '수구' };
-      state.balls.obj1 = { x: 160, y: obj1Num * 10, color: '#facc15', label: '1적구' };
-
+      state.balls.cue = makeBall(250, 270, '#ffffff', '수구');
+      state.balls.obj1 = makeBall(160, obj1Num * 10, '#facc15', '1적구');
       state.quiz.current = {
         type: 'ura_sys',
         title: '[3구 퀴즈] 뒤돌리기 3쿠션 도착 지점',
-        expr: `1적구 위치수 ${obj1Num}, 입사각 보정치 +${bonus}일 때 예상 3쿠션 위치는?`,
-        desc: '1적구 위치수에 입사각 보정치를 더해 반대편 장쿠션 도착 지점을 계산하세요.',
+        expr: `1적구 위치수 ${obj1Num}, 보정치 +${bonus}일 때 3쿠션 위치는?`,
+        desc: '1적구 위치수 + 입사각 보정치',
         answer: `${ans}`,
         options: shuffle([`${ans}`, `${obj1Num}`, `${ans + 15}`, `${obj1Num - 5}`]),
-        explain: `정답은 <strong>${ans}</strong>입니다. 뒤돌리기 기본 계산(1적구 ${obj1Num} + 보정 ${bonus} = ${ans})으로 2적구 포지션을 예측할 수 있습니다.`,
-        obj1Num, ans
+        explain: `정답은 <strong>${ans}</strong>입니다. ${obj1Num} + ${bonus} = ${ans}입니다.`,
+        ans
       };
     }
 
@@ -1023,7 +1300,7 @@
     document.getElementById('formulaTitle').textContent = q.title;
     document.getElementById('formulaTag').textContent = '실전 퀴즈';
     document.getElementById('formulaExpr').textContent = q.expr;
-    document.getElementById('formulaResult').textContent = state.quiz.answered ? `정답: ${q.answer}` : '아래 보기에서 정답을 선택하세요';
+    document.getElementById('formulaResult').textContent = '보기에서 정답을 선택하세요';
     document.getElementById('formulaDesc').textContent = q.desc;
 
     const optWrap = document.getElementById('quizOptions');
@@ -1041,10 +1318,9 @@
     if (state.quiz.answered) return;
     state.quiz.answered = true;
     state.quiz.total++;
-
     const q = state.quiz.current;
-    const isCorrect = selected === q.answer;
-    if (isCorrect) {
+    const ok = selected === q.answer;
+    if (ok) {
       state.quiz.correct++;
       btn.classList.add('correct');
     } else {
@@ -1053,21 +1329,17 @@
         if (b.textContent === q.answer) b.classList.add('correct');
       });
     }
-
-    document.getElementById('quizScoreBadge').textContent = `퀴즈 정답: ${state.quiz.correct} / ${state.quiz.total}`;
+    document.getElementById('quizScoreBadge').textContent = `퀴즈: ${state.quiz.correct} / ${state.quiz.total}`;
     document.getElementById('formulaResult').textContent = `정답: ${q.answer}`;
-    document.getElementById('quizFeedback').innerHTML = `<div style="background:#0f172a; padding:10px; border-radius:8px; border-left:3px solid ${isCorrect ? '#10b981' : '#ef4444'};">${isCorrect ? '✅ 정확합니다! ' : '❌ 아쉽습니다. '}${q.explain}</div>`;
-    render();
+    document.getElementById('quizFeedback').innerHTML = `<div style="background:#0f172a; padding:9px; border-radius:8px; border-left:3px solid ${ok ? '#10b981' : '#ef4444'};">${ok ? '✅ 정답! ' : '❌ 오답. '}${q.explain}</div>`;
   }
 
   function renderQuizBoard() {
     const q = state.quiz.current;
     if (!q) return;
     const { cue, obj1, obj2 } = state.balls;
-
     if (q.type === 'five_half') {
-      drawBall(cue);
-      drawBall(obj2);
+      drawBall(cue); drawBall(obj2);
       if (state.quiz.answered) {
         const c1X = 800 - q.ans * 10;
         drawLine(cue.x, cue.y, c1X, 0, '#ffffff', false, 2);
@@ -1075,24 +1347,20 @@
         drawLine(0, 180, obj2.x, TABLE_H, '#10b981', true, 2.5);
       }
     } else if (q.type === 'plus_sys') {
-      drawBall(cue);
-      drawBall(obj1, true);
+      drawBall(cue); drawBall(obj1, true);
       if (state.quiz.answered) {
         drawLine(cue.x, cue.y, 0, obj1.y, '#ffffff', false, 2);
         drawLine(0, obj1.y, 240, 0, '#38bdf8', true, 2.5);
         drawLine(240, 0, TABLE_W, q.ans * 6, '#10b981', true, 2.5);
       }
     } else if (q.type === 'angle_30') {
-      drawBall(cue);
-      drawBall(obj1);
-      drawBall(obj2);
+      drawBall(cue); drawBall(obj1); drawBall(obj2);
       if (state.quiz.answered) {
         drawLine(cue.x, cue.y, obj1.x, obj1.y, '#ffffff', false, 2);
         drawLine(obj1.x, obj1.y, obj2.x, obj2.y, '#10b981', true, 2.8);
       }
     } else {
-      drawBall(cue);
-      drawBall(obj1);
+      drawBall(cue); drawBall(obj1);
       if (state.quiz.answered) {
         drawLine(cue.x, cue.y, obj1.x, obj1.y, '#ffffff', false, 2);
         drawLine(obj1.x, obj1.y, 0, 120, '#38bdf8', true, 2.5);
@@ -1106,61 +1374,93 @@
     return arr.sort(() => Math.random() - 0.5);
   }
 
-  function render() {
-    drawTable();
-    updateSimulation();
-  }
-
-  // 포인터(터치/마우스) 드래그 이벤트 처리
+  // 입력 처리 (공 이동 / 수구 조준·발사)
   function getLogicalCoords(e) {
     const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    const scaleX = LOGICAL_W / rect.width;
-    const scaleY = LOGICAL_H / rect.height;
+    const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
     return {
-      x: (clientX - rect.left) * scaleX - FRAME,
-      y: (clientY - rect.top) * scaleY - FRAME
+      x: ((clientX - rect.left) * (LOGICAL_W / rect.width)) - FRAME,
+      y: ((clientY - rect.top) * (LOGICAL_H / rect.height)) - FRAME
     };
   }
 
   function onPointerDown(e) {
-    if (state.mode === 'quiz') return;
+    if (state.isMoving || state.mode === 'quiz') return;
     const pos = getLogicalCoords(e);
-    const keys = ['cue', 'obj1', 'obj2'];
-    for (const k of keys) {
+    const cue = state.balls.cue;
+
+    // 적구 드래그 우선
+    for (const k of ['obj1', 'obj2']) {
       const b = state.balls[k];
-      if (!b) continue;
-      if (Math.hypot(pos.x - b.x, pos.y - b.y) < 32) {
-        state.dragging = k;
+      if (Math.hypot(pos.x - b.x, pos.y - b.y) < 30) {
+        state.draggingBall = k;
         e.preventDefault();
-        break;
+        return;
+      }
+    }
+
+    // 수구 중심 근처를 잡으면 수구 위치 이동, 바깥 반경(30~120px)을 잡으면 조준·파워 드래그
+    const distCue = Math.hypot(pos.x - cue.x, pos.y - cue.y);
+    if (distCue < 28 && state.mode !== 'play') {
+      state.draggingBall = 'cue';
+      e.preventDefault();
+    } else if (state.mode === 'play' || distCue < 130) {
+      state.aimingDrag = true;
+      updateAimFromPointer(pos);
+      e.preventDefault();
+    }
+  }
+
+  function updateAimFromPointer(pos) {
+    const cue = state.balls.cue;
+    // 수구 뒤쪽을 잡아당기는 방향으로 조준선 설정
+    const dx = cue.x - pos.x;
+    const dy = cue.y - pos.y;
+    const pullDist = Math.hypot(dx, dy);
+    if (pullDist > 6) {
+      state.aimAngle = Math.atan2(dy, dx);
+      if (state.mode === 'play') {
+        state.power = Math.max(15, Math.min(100, Math.round((pullDist / 140) * 100)));
+        syncControls();
       }
     }
   }
 
   function onPointerMove(e) {
-    if (!state.dragging) return;
-    e.preventDefault();
+    if (state.isMoving) return;
     const pos = getLogicalCoords(e);
-    const b = state.balls[state.dragging];
 
-    // 파이브 앤 하프의 1쿠션 조준점은 상단 쿠션(y=0)에 고정
-    if (state.sub === '3_five_half' && state.dragging === 'obj1') {
-      b.x = Math.max(50, Math.min(750, pos.x));
-      b.y = 0;
-    } else if (state.sub === '3_plus' && state.dragging === 'obj1') {
-      b.x = 0;
-      b.y = Math.max(30, Math.min(370, pos.y));
-    } else {
-      b.x = Math.max(BALL_R, Math.min(TABLE_W - BALL_R, pos.x));
-      b.y = Math.max(BALL_R, Math.min(TABLE_H - BALL_R, pos.y));
+    if (state.draggingBall) {
+      e.preventDefault();
+      const b = state.balls[state.draggingBall];
+      if (state.sub === '3_five_half' && state.draggingBall === 'obj1') {
+        b.x = Math.max(50, Math.min(750, pos.x));
+        b.y = 0;
+      } else if (state.sub === '3_plus' && state.draggingBall === 'obj1') {
+        b.x = 0;
+        b.y = Math.max(30, Math.min(370, pos.y));
+      } else {
+        b.x = Math.max(BALL_R, Math.min(TABLE_W - BALL_R, pos.x));
+        b.y = Math.max(BALL_R, Math.min(TABLE_H - BALL_R, pos.y));
+      }
+      if (state.mode === 'play') {
+        state.savedRack = cloneRack();
+      }
+      updateHud();
+    } else if (state.aimingDrag) {
+      e.preventDefault();
+      updateAimFromPointer(pos);
     }
-    render();
   }
 
   function onPointerUp() {
-    state.dragging = null;
+    if (state.aimingDrag && state.mode === 'play') {
+      state.aimingDrag = false;
+      strikeCueBall();
+    }
+    state.aimingDrag = false;
+    state.draggingBall = null;
   }
 
   canvas.addEventListener('mousedown', onPointerDown);
@@ -1171,29 +1471,32 @@
   window.addEventListener('touchmove', onPointerMove, { passive: false });
   window.addEventListener('touchend', onPointerUp);
 
-  // 탭 전환
+  // 탭 및 컨트롤 이벤트
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.mode = btn.dataset.mode;
       renderSubPills();
-      setupPresetForSub();
-      render();
+      setupPresetForMode();
+      updateHud();
     };
   });
 
-  // 슬라이더 & 당점 패드 이벤트
+  document.getElementById('powerSlider').oninput = (e) => {
+    state.power = parseInt(e.target.value, 10);
+    syncControls();
+  };
+
   document.getElementById('thicknessSlider').oninput = (e) => {
     state.thickness = parseInt(e.target.value, 10);
-    updateControlLabels();
-    render();
+    syncControls();
   };
 
   document.getElementById('strokeSlider').oninput = (e) => {
     state.stroke = parseInt(e.target.value, 10);
-    updateControlLabels();
-    render();
+    state.tipY = state.stroke;
+    syncControls();
   };
 
   document.getElementById('tipPad').onclick = (e) => {
@@ -1203,20 +1506,38 @@
     state.tipX = Math.max(-3, Math.min(3, Math.round(nx * 3)));
     state.tipY = Math.max(-3, Math.min(3, Math.round(ny * 3)));
     state.stroke = state.tipY;
-    document.getElementById('strokeSlider').value = state.stroke;
-    updateControlLabels();
-    render();
+    syncControls();
+  };
+
+  document.getElementById('retryShotBtn').onclick = () => {
+    restoreRack(state.savedRack);
+  };
+
+  document.getElementById('newRackBtn').onclick = () => {
+    setupNewPlayRack();
+  };
+
+  document.getElementById('quickStrikeBtn').onclick = () => {
+    strikeCueBall();
   };
 
   document.getElementById('nextQuizBtn').onclick = () => {
     generateQuiz();
-    render();
   };
 
-  // 초기 실행
-  renderSubPills();
-  setupPresetForSub();
+  // 메인 루프
+  function loop() {
+    stepPhysics();
+    drawTable();
+    updateGuideInfo();
+    requestAnimationFrame(loop);
+  }
+
   resizeCanvas();
+  renderSubPills();
+  setupPresetForMode();
+  updateHud();
+  loop();
 })();
 </script>
 </body>
