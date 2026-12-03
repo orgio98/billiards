@@ -497,6 +497,7 @@
     <div class="status-pills">
       <div class="badge score" id="hitScoreBadge">득점 0 / 시도 0</div>
       <div class="badge" id="quizScoreBadge">퀴즈 0 / 0</div>
+      <div class="badge hidden" id="offlineBadge" style="color:#93c5fd;" title="앱 파일이 이 기기에 저장되어 인터넷 없이도 열 수 있습니다">📴 오프라인 사용 가능</div>
       <button class="icon-btn" id="helpBtn" title="사용법 · 단축키">? 도움말</button>
     </div>
   </div>
@@ -646,6 +647,7 @@
     <li><b>조준</b>: 당구대의 빈 곳을 누른 채 끌면 수구에서 손가락 방향으로 조준됩니다.</li>
     <li><b>공 옮기기</b>: 공 위를 눌러 끌면 위치를 옮깁니다 (수구 포함).</li>
     <li><b>휴대폰</b>: 가로로 돌리면 당구대가 크게 보여 조준하기 쉽습니다.</li>
+    <li><b>오프라인</b>: 웹 주소로 한 번 열면 앱이 기기에 저장되어(상단 📴 표시) 이후에는 인터넷 없이도 열립니다. 홈 화면에 추가해 두면 앱처럼 쓸 수 있고, 새 버전은 온라인일 때 열면 자동으로 받아집니다.</li>
     <li><b>미세 조준</b>: ◀ 1° / ‹ 0.1° 버튼 또는 키보드 ←/→ (Shift = 1°).</li>
     <li><b>두께 조준</b>: 정면·3/4·1/2·1/4·1/8 버튼으로 원하는 두께에 정확히 조준합니다.</li>
     <li><b>🎯 득점 라인 찾기</b>: 공을 맞히는 두께(정면~1/16, 좌·우)와 빈쿠션 각도를 세기·좌우 당점·상하 당점 조합과 함께 탐색해, 경로별로 가장 안정적인(조금 빗나가도 들어가는) 조합을 후보로 보여 줍니다. 후보를 누르면 두께·세기·당점이 모두 그 값으로 바뀝니다. <b>🔒 세기·당점 고정</b>을 켜면 지금 세기·당점은 그대로 두고 조준만 찾습니다.</li>
@@ -2724,6 +2726,20 @@
   $('appTitle').textContent = `당구 4구·3구 공식 마스터 & 실전 퀴즈 ${QUIZ_BANK.length}제`;
   $('quizTab').textContent = `실전 퀴즈 (${QUIZ_BANK.length})`;
   document.title = `당구 4구·3구 공식 마스터 & 실전 퀴즈 ${QUIZ_BANK.length}제`;
+
+  // 오프라인 지원 (웹 주소로 열었을 때만)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    const badge = $('offlineBadge');
+    const showState = () => {
+      badge.textContent = navigator.onLine ? '📴 오프라인 사용 가능' : '📴 오프라인 모드';
+    };
+    navigator.serviceWorker.register('sw.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => { badge.classList.remove('hidden'); showState(); })
+      .catch(() => { /* 지원하지 않는 환경 */ });
+    window.addEventListener('online', showState);
+    window.addEventListener('offline', showState);
+  }
 
   loadStore();
   resizeCanvas();
