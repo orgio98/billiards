@@ -494,7 +494,7 @@
     </div>
   </div>
   <div class="main-tabs">
-    <button class="tab-btn active" data-mode="4ball">4구 공식 (5)</button>
+    <button class="tab-btn active" data-mode="4ball">4구 공식 (7)</button>
     <button class="tab-btn" data-mode="3ball">3구 공식 (7)</button>
     <button class="tab-btn" data-mode="play">직접 치기</button>
     <button class="tab-btn" data-mode="quiz">실전 퀴즈 (16)</button>
@@ -949,6 +949,30 @@
       balls: [[340, 250, 'cue', '수구'], [560, 190, 'red', '적구1'], [680, 240, 'red', '적구2'], [200, 90, 'opp', '상대공']],
       aimDeg: 0, aimThickness: { target: 1, th: 0.25, side: 'R' }, power: 30, tipX: 0, tipY: 1,
       markers: [{ x: 560, y: 138, text: '얇게 스쳐서 모으기', color: '#10b981' }]
+    },
+    '4_one_cushion': {
+      mode: '4ball',
+      shortName: '6. 원쿠션',
+      title: '원쿠션 치기 (1적구 → 쿠션 1회 → 2적구)',
+      tag: '4구 핵심 #6',
+      chips: ['두께 1/2', '상단 1팁 · 좌우 무회전', '파워 45%'],
+      expr: '수구가 1적구에서 꺾여 나간 선(≈30°)이 2적구의 쿠션 대칭점을 지나도록 두께 선택',
+      desc: '2적구가 분리각 방향에서 벗어나 바로 맞히기 어려울 때 쿠션 하나를 거쳐 맞힙니다. 쿠션 너머에 2적구를 거울처럼 비춘 점(대칭점)을 떠올리고, 수구가 1적구를 맞은 뒤 그 대칭점 쪽으로 가도록 두께를 고르세요. 구르는 수구는 1/4~3/4 두께에서 약 30° 꺾이므로 "1적구에서 30° 꺾인 선이 대칭점을 지나는가"로 판단하면 됩니다. 실제 쿠션은 반발 때문에 반사각이 약간 눕기(길어지기) 때문에 대칭점보다 조금 짧게 잡습니다. 두께 버튼으로 3/4·1/4을 눌러 쿠션 지점이 어떻게 바뀌는지 비교해 보세요.',
+      balls: [[170, 290, 'cue', '수구'], [380, 250, 'red', '적구1'], [690, 112, 'red', '적구2'], [150, 80, 'opp', '상대공']],
+      aimDeg: 0, aimThickness: { target: 1, th: 0.5, side: 'L' }, aimDelta: -0.15, power: 45, tipX: 0, tipY: 1,
+      markers: [{ x: 552, y: 40, text: '1쿠션 지점 (2적구 대칭점 방향)', color: '#fbbf24' }]
+    },
+    '4_two_cushion': {
+      mode: '4ball',
+      shortName: '7. 투쿠션(코너 돌리기)',
+      title: '투쿠션 치기 (장쿠션 → 단쿠션 코너 돌리기)',
+      tag: '4구 핵심 #7',
+      chips: ['두께 3/8~1/2', '오른쪽 2팁 (진행 회전)', '파워 45%'],
+      expr: '1적구 → 장쿠션 → 단쿠션 → 2적구 · 코너 너머 대칭점 겨냥 + 진행 방향 회전',
+      desc: '1적구와 2적구 사이가 상대공에 막혀 있거나 원쿠션 각이 나오지 않을 때, 코너를 끼고 쿠션 두 개를 거쳐 맞힙니다. 2적구를 두 쿠션에 차례로 비춘 점(코너 너머 대칭점)이 기본 겨냥 방향이고, 진행 방향 회전(이 배치에서는 오른쪽 당점)을 줘야 두 번째 쿠션 이후 각이 죽지 않습니다. 좌우 당점을 0으로 바꾸면 두 번째 쿠션 뒤 수구가 짧게 떨어져 빗나가는 것을 확인할 수 있습니다. 쿠션이 둘이라 작은 오차도 크게 벌어지므로 힘은 일정하게, 두께는 정확하게 맞추세요.',
+      balls: [[260, 300, 'cue', '수구'], [470, 240, 'red', '적구1'], [715, 205, 'red', '적구2'], [600, 205, 'opp', '상대공(가림)']],
+      aimDeg: 0, aimThickness: { target: 1, th: 0.5, side: 'L' }, aimDelta: -0.65, power: 45, tipX: 2, tipY: 1,
+      markers: [{ x: 605, y: 40, text: '1쿠션 (장쿠션)', color: '#fbbf24' }, { x: 720, y: 115, text: '2쿠션 (단쿠션)', color: '#38bdf8' }]
     },
     '3_five_half': {
       mode: '3ball',
@@ -1675,7 +1699,8 @@
       const cb = sim.cushBeforeSecond;
       txt = `예상: 쿠션 ${sim.both ? cb : sim.cushions}회${sim.both ? '(2적구 전)' : ''} · 1적구 ${sim.hitA ? 'O' : '-'} · 2적구 ${sim.hitB ? 'O' : '-'}`;
     } else {
-      txt = `예상: 적구1 ${sim.hitA ? 'O' : '-'} · 적구2 ${sim.hitB ? 'O' : '-'}${sim.foul ? ' · ⚠ 상대공 접촉(파울)' : ''}`;
+      const between = sim.both ? ` · 두 적구 사이 쿠션 ${sim.cushBeforeSecond - sim.cushBeforeFirst}회` : '';
+      txt = `예상: 적구1 ${sim.hitA ? 'O' : '-'} · 적구2 ${sim.hitB ? 'O' : '-'}${between}${sim.foul ? ' · ⚠ 상대공 접촉(파울)' : ''}`;
     }
     if (sim.score) txt += ' → 득점 궤적!';
     const hud = $('hudTracker');
@@ -2117,7 +2142,10 @@
       else if (!j.both) { msg = `노골 — 두 적구 모두 맞혀야 합니다 (1적구 ${j.hitA ? 'O' : 'X'}, 2적구 ${j.hitB ? 'O' : 'X'} · 쿠션 ${j.cushions}회)`; kind = 'lose'; }
       else { msg = `노골 — 두 번째 적구를 맞히기 전 쿠션 ${j.cushBeforeSecond}회 (3회 이상 필요)`; kind = 'lose'; }
     } else {
-      if (j.score) { msg = `🎉 4구 득점! 빨간 공 2개 명중`; kind = 'win'; }
+      if (j.score) {
+        const between = j.cushBeforeSecond - j.cushBeforeFirst;
+        msg = `🎉 4구 득점! 빨간 공 2개 명중${between > 0 ? ` (두 적구 사이 쿠션 ${between}회)` : ''}`; kind = 'win';
+      }
       else if (j.foul) { msg = `⚠ 파울 — 상대 공(노란 공)을 맞혔습니다${j.both ? ' (빨간 공 2개를 맞혀도 무효)' : ''}`; kind = 'lose'; }
       else { msg = `아쉽습니다 — 빨간 공 2개를 모두 맞혀야 합니다 (적구1 ${j.hitA ? 'O' : 'X'}, 적구2 ${j.hitB ? 'O' : 'X'})`; kind = 'lose'; }
     }
