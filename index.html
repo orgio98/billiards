@@ -394,6 +394,12 @@
     box-shadow: 0 0 6px rgba(244, 63, 94, 0.8);
   }
 
+  .thick-row .mini-btn[data-th].on {
+    background: var(--accent);
+    border-color: #7dd3fc;
+    color: #0b1120;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+  }
   .thick-row {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -1394,6 +1400,7 @@
     speed: 1,
     thickSide: 'R',
     thickTarget: 1,
+    thickSel: null,
     candidates: [],
     searchToken: 0,
     lastBanner: null,
@@ -1522,6 +1529,7 @@
       state.thickTarget = f.aimThickness.target;
       state.thickSide = f.aimThickness.side;
       state.aimAngle = aimForThickness(f.aimThickness.target, f.aimThickness.th, f.aimThickness.side);
+      if (typeof f.aimDelta !== 'number') state.thickSel = { th: f.aimThickness.th, target: f.aimThickness.target, side: f.aimThickness.side, angle: state.aimAngle };
     } else {
       state.aimAngle = norm(f.aimDeg * Math.PI / 180);
     }
@@ -1793,6 +1801,7 @@
     hud.textContent = txt;
     hud.classList.toggle('good', !!sim.score);
     $('hudAim').textContent = `조준 ${deg(state.aimAngle).toFixed(1)}° · 두께 ${thicknessLabel(sim.thickness)}`;
+    updateThickHighlight(sim);
 
     const box = $('systemBox');
     if (rule === '3ball' && state.showSystem && sim.system) {
@@ -2645,17 +2654,21 @@
   document.querySelectorAll('[data-aim]').forEach(b => {
     b.onclick = () => { state.aimAngle = norm(state.aimAngle + parseFloat(b.dataset.aim) * Math.PI / 180); invalidatePreview(); };
   });
+  function selectThickness(th) {
+    state.aimAngle = aimForThickness(state.thickTarget, th, state.thickSide);
+    state.thickSel = { th, target: state.thickTarget, side: state.thickSide, angle: state.aimAngle };
+    invalidatePreview();
+  }
   document.querySelectorAll('[data-th]').forEach(b => {
-    b.onclick = () => {
-      state.aimAngle = aimForThickness(state.thickTarget, parseFloat(b.dataset.th), state.thickSide);
-      invalidatePreview();
-    };
+    b.onclick = () => selectThickness(parseFloat(b.dataset.th));
   });
   $('thickSideBtn').onclick = () => {
     state.thickSide = state.thickSide === 'L' ? 'R' : 'L';
     // 현재 두께를 유지한 채 반대 면으로
+    const sel = activeThickSel();
     const t = previewCache && previewCache.thickness;
-    if (t && t.idx === state.thickTarget) state.aimAngle = aimForThickness(state.thickTarget, t.th, state.thickSide);
+    if (sel) selectThickness(sel.th);
+    else if (t && t.idx === state.thickTarget) selectThickness(t.th);
     syncControls();
   };
   $('thickTargetBtn').onclick = () => {
@@ -2663,8 +2676,37 @@
     let k = state.thickTarget;
     do { k = k % (n - 1) + 1; } while (state.balls[k].kind === 'opp' && k !== state.thickTarget);
     state.thickTarget = k;
+    state.thickSel = null;
     syncControls();
   };
+
+  // 선택한 두께 버튼(또는 현재 조준과 같은 두께) 하이라이트
+  function activeThickSel() {
+    const s = state.thickSel;
+    if (s && s.target === state.thickTarget && Math.abs(norm(state.aimAngle - s.angle)) < 1e-6) return s;
+    return null;
+  }
+  function updateThickHighlight(sim) {
+    let th = null;
+    const sel = activeThickSel();
+    if (sel) {
+      th = sel.th;
+    } else {
+      state.thickSel = null;
+      const t = sim && sim.thickness;
+      if (t && t.idx === state.thickTarget) {
+        th = t.th;
+        if (t.side) {
+          const side = t.side === '왼쪽' ? 'L' : 'R';
+          if (side !== state.thickSide) { state.thickSide = side; $('thickSideBtn').textContent = `겨냥 면: ${side === 'L' ? '왼쪽' : '오른쪽'}`; }
+        }
+      }
+    }
+    document.querySelectorAll('.thick-row [data-th]').forEach(b => {
+      const v = parseFloat(b.dataset.th);
+      b.classList.toggle('on', th !== null && Math.abs(v - th) < (v >= 0.999 ? 0.02 : 0.04));
+    });
+  }
   $('tgPreview').onclick = () => { state.showPreview = !state.showPreview; syncControls(); saveStore(); };
   $('tgSystem').onclick = () => { state.showSystem = !state.showSystem; syncControls(); saveStore(); };
   $('tgTrail').onclick = () => { state.showTrail = !state.showTrail; syncControls(); saveStore(); };
