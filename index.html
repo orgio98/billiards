@@ -916,7 +916,7 @@
       desc: '수구가 자연스럽게 굴러가는 상태(중단 당점으로 어느 정도 거리를 굴린 경우)라면 1/4~3/4 두께 사이에서는 분리각이 거의 30° 근처(1/2 두께에서 최대 약 34°)로 일정합니다. 그래서 두께를 정확히 몰라도 진로 예측이 쉬운 것이 30도 법칙의 핵심입니다. 1/8처럼 아주 얇거나 7/8처럼 아주 두꺼울 때만 각이 확 줄어듭니다. 아래 두께 버튼으로 3/4, 1/2, 1/4를 바꿔 가며 비교해 보세요.',
       balls: [[150, 285, 'cue', '수구'], [430, 245, 'red', '적구1'], [560, 77, 'red', '적구2'], [260, 90, 'opp', '상대공']],
       aimDeg: 0, aimThickness: { target: 1, th: 0.5, side: 'L' }, power: 45, tipX: 0, tipY: 0,
-      markers: [{ x: 430, y: 290, text: '1/2 두께 겨냥', color: '#fbbf24' }]
+      markers: []
     },
     '4_follow': {
       mode: '4ball',
@@ -928,7 +928,7 @@
       desc: '1적구와 2적구가 수구 진행 방향 앞쪽에 나란히 있을 때 사용합니다. 상단 당점으로 친 수구는 적구를 맞힌 뒤에도 앞으로 구르려는 회전이 남아 있어 접선 방향에서 앞쪽으로 휘어 들어갑니다. 상하 당점 슬라이더를 0으로 바꾸면(중단) 같은 두께에서 훨씬 옆으로 빠지는 것을 비교해 보세요.',
       balls: [[310, 235, 'cue', '수구'], [430, 215, 'red', '적구1'], [600, 316, 'red', '적구2'], [250, 100, 'opp', '상대공']],
       aimDeg: 0, aimThickness: { target: 1, th: 0.75, side: 'R' }, power: 40, tipX: 0, tipY: 3,
-      markers: [{ x: 480, y: 162, text: '3/4 두께 + 상단 3팁', color: '#fbbf24' }]
+      markers: [{ x: 480, y: 162, text: '상단 3팁 밀어치기', color: '#fbbf24' }]
     },
     '4_draw': {
       mode: '4ball',
@@ -1012,7 +1012,7 @@
       desc: '1적구 바깥쪽을 1/2 두께로 맞히고 진행 회전을 주면 1적구 뒤쪽(쿠션 쪽)으로 돌아 단쿠션-장쿠션을 거쳐 크게 돌아 나옵니다. 두께가 얇으면 길어지고, 두꺼우면 짧아집니다.',
       balls: [[240, 270, 'cue', '수구'], [165, 135, 'yellow', '1적구'], [735, 340, 'red', '2적구']],
       aimDeg: 0, aimThickness: { target: 1, th: 0.4, side: 'L' }, aimDelta: -0.45, power: 75, tipX: 2, tipY: 1,
-      markers: [{ x: 165, y: 84, text: '1적구 바깥쪽 1/2', color: '#fbbf24' }]
+      markers: [{ x: 165, y: 84, text: '1적구 바깥쪽 겨냥', color: '#fbbf24' }]
     },
     '3_omawashi': {
       mode: '3ball',
@@ -1036,7 +1036,7 @@
       desc: '1적구를 옆으로 비껴 맞히고 수구를 장쿠션-단쿠션-장쿠션으로 돌리는 기술입니다. 두께를 조절해 1적구와의 키스(재충돌)를 피하는 것이 핵심입니다.',
       balls: [[200, 120, 'cue', '수구'], [420, 100, 'yellow', '1적구'], [640, 320, 'red', '2적구']],
       aimDeg: 0, aimThickness: { target: 1, th: 0.4, side: 'L' }, power: 68, tipX: -2, tipY: 1,
-      markers: [{ x: 420, y: 52, text: '1/3 두께로 키스 회피', color: '#fbbf24' }]
+      markers: [{ x: 420, y: 52, text: '키스(재충돌) 피하기', color: '#fbbf24' }]
     },
     '3_plus': {
       mode: '3ball',
@@ -1060,7 +1060,7 @@
       desc: '1적구를 직접 맞혀 대회전할 때 두께를 1/2로 고정해 두면 좌우 회전 팁 수에 따라 3쿠션 위치가 규칙적으로 변합니다. 좌우 당점 슬라이더를 1→2→3팁으로 바꾸며 3쿠션 마커가 어떻게 이동하는지 관찰해 보세요.',
       balls: [[310, 310, 'cue', '수구'], [460, 170, 'yellow', '1적구'], [760, 160, 'red', '2적구']],
       aimDeg: 0, aimThickness: { target: 1, th: 0.5, side: 'L' }, aimDelta: -0.3, power: 80, tipX: 2, tipY: 2,
-      markers: [{ x: 460, y: 118, text: '1/2 두께 기준 타격', color: '#fbbf24' }]
+      markers: []
     },
     '3_bank_cross': {
       mode: '3ball',
@@ -1072,7 +1072,7 @@
       desc: '얇은 두께와 강한 회전(3팁)으로 1적구와의 키스를 피하며 길게 돌아 나오게 합니다.',
       balls: [[190, 290, 'cue', '수구'], [240, 90, 'yellow', '1적구'], [440, 285, 'red', '2적구']],
       aimDeg: 0, aimThickness: { target: 1, th: 0.25, side: 'R' }, power: 80, tipX: 3, tipY: 2,
-      markers: [{ x: 240, y: 44, text: '1/4 얇게 + 오른쪽 3팁', color: '#fbbf24' }]
+      markers: [{ x: 240, y: 44, text: '얇게 + 오른쪽 3팁', color: '#fbbf24' }]
     }
   };
   // ===== DATA-END =====
@@ -1989,6 +1989,16 @@
     return p.h >= 2 ? '#10b981' : '#38bdf8';
   }
 
+  let thickCallout = null;
+  // 현재 조준의 두께를 맞히는 적구 옆에 표시 (조준·두께가 바뀌면 함께 바뀜)
+  function drawThicknessCallout() {
+    const t = thickCallout;
+    if (!t) return;
+    const below = t.oy < TABLE_H - 60;
+    const y = FRAME + t.oy + (below ? 1 : -1) * (BALL_R + 10 + 12 * uiScale) - (below ? 0 : 10 * uiScale);
+    drawCallout(`두께 ${thicknessLabel(t)}`, FRAME + t.ox, y, '#fbbf24');
+  }
+
   function drawPreview(sim) {
     const rule = currentRule();
     // 적구 진로
@@ -2035,6 +2045,7 @@
       ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.arc(FRAME + t.gx, FRAME + t.gy, BALL_R, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
+      thickCallout = t;
     }
 
     // 쿠션 번호
@@ -2167,6 +2178,7 @@
       orient = { flipX: false, flipY: false };
     }
     drawTable(orient);
+    thickCallout = null;
     drawTrail();
     if (sim) {
       if (state.showPreview) {
@@ -2178,7 +2190,10 @@
     }
     if (isQuiz) drawQuiz();
     state.balls.forEach(drawBall);
-    if (!state.isMoving && !isQuiz) state.markers.forEach(m => drawCallout(m.text, FRAME + m.x, FRAME + m.y, m.color || '#38bdf8'));
+    if (!state.isMoving && !isQuiz) {
+      state.markers.forEach(m => drawCallout(m.text, FRAME + m.x, FRAME + m.y, m.color || '#38bdf8'));
+      drawThicknessCallout();
+    }
   }
 
   // ===== 실제 타격 =====
@@ -2231,6 +2246,7 @@
   let autoTimer = null;
   function finishShot(j, rule) {
     if (j.score) state.stats.score++;
+    state.markers = []; // 공이 움직였으므로 배치 설명 표시는 지움 (샷 전으로 되돌리면 다시 표시)
     let msg, kind;
     if (rule === '3ball') {
       if (j.score) { msg = `🎉 3쿠션 득점! (두 번째 적구 전 쿠션 ${j.cushBeforeSecond}회${j.cushBeforeFirst >= 3 ? ' · 빈쿠션' : ''})`; kind = 'win'; }
