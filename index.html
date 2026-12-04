@@ -492,6 +492,12 @@
 
   @media (max-height: 520px) { header { position: static; } }
 
+  .quiz-stats { margin-top: 12px; font-size: 0.78rem; color: var(--text-dim); }
+  .quiz-stats .stat-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .quiz-stats .stat-chip { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; color: #cbd5e1; }
+  .quiz-stats .stat-chip.weak { border-color: var(--red); color: #fca5a5; }
+  .quiz-stats .stat-chip.good { border-color: var(--green); color: #6ee7b7; }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -526,6 +532,7 @@
     <span class="hud-tag rule" id="hudRule">4구 공식</span>
     <span class="hud-tag" id="hudTracker">예상: -</span>
     <span class="hud-tag" id="hudAim">조준 0.0° · 두께 -</span>
+    <span class="hud-tag" id="hudDist">수구 이동 -</span>
   </div>
   <div class="shot-banner" id="shotBanner">빈 곳을 드래그해 조준하고, 공을 드래그하면 위치를 옮길 수 있습니다.</div>
 
@@ -549,6 +556,7 @@
       <button class="mini-btn" id="tgAuto">⟲ 샷 후 자동 복귀</button>
       <button class="mini-btn" id="tgLock" title="켜면 득점 라인 찾기가 현재 세기·당점은 그대로 두고 조준만 찾습니다">🔒 세기·당점 고정</button>
       <button class="mini-btn" id="speedBtn" title="재생 속도">속도 ×1</button>
+      <button class="mini-btn" id="tableBtn" title="공과 테이블 크기 비율 · 세기 거리감">📏 테이블: 학습용</button>
     </div>
   </div>
 
@@ -574,6 +582,7 @@
         <div class="formula-calc" id="formulaResult">계산 결과</div>
       </div>
       <div class="system-box hidden" id="systemBox"></div>
+      <div class="system-box hidden" id="senseBox"></div>
       <p class="desc-text" id="formulaDesc">설명</p>
 
       <div id="presetActions" class="action-row">
@@ -584,6 +593,7 @@
       <div id="quizPanel" class="hidden">
         <div class="quiz-options" id="quizOptions"></div>
         <div id="quizFeedback"></div>
+        <div id="quizStats" class="quiz-stats"></div>
         <button class="btn btn-new" id="nextQuizBtn" style="width:100%; margin-top:9px;">다음 문제 → <small>(Enter)</small></button>
       </div>
     </div>
@@ -658,6 +668,10 @@
     <li><b>오프라인</b>: 웹 주소로 한 번 열면 앱이 기기에 저장되어(상단 📴 표시) 이후에는 인터넷 없이도 열립니다. 홈 화면에 추가해 두면 앱처럼 쓸 수 있고, 새 버전은 온라인일 때 열면 자동으로 받아집니다.</li>
     <li><b>미세 조준</b>: ◀ 1° / ‹ 0.1° 버튼 또는 키보드 ←/→ (Shift = 1°).</li>
     <li><b>두께 조준</b>: 정면·3/4·1/2·1/4·1/8 버튼으로 원하는 두께에 정확히 조준합니다.</li>
+    <li><b>🎯 감각 테스트</b>(직접 치기): 득점 가능한 배치에서 예상 궤적 없이 쳐 보고, 가장 가까운 정답과 조준·두께·세기·당점 차이를 확인합니다.</li>
+    <li><b>📏 테이블</b>: 학습용(공 확대) · 대대 · 중대 실제 비율을 고릅니다. 실제 비율에서는 공이 작아지고, 중대는 같은 세기로 더 많은 테이블 길이를 굴러갑니다. 공식 배치는 학습용 기준이라 실제 비율에서는 득점 라인 찾기로 다시 맞춰 보세요.</li>
+    <li><b>거리감</b>: 파워 옆에 쿠션 없이 굴렸을 때 거리, 상태 표시줄에 이번 샷의 수구 예상 이동 거리를 테이블 길이(장쿠션 길이)와 m로 보여 줍니다.</li>
+    <li><b>📕 오답 노트</b>(퀴즈): 틀린 문제만 모아 다시 풉니다. 맞히면 노트에서 빠지고, 아래에 카테고리별 정답률이 나옵니다.</li>
     <li><b>분리각 표시</b>: 첫 충돌 지점에 처음 진행선(흰 점선), 수구가 꺾여 나가는 방향(초록, 분리각), 적구가 출발하는 방향(빨강)과 각도를 그려 줍니다. 분리각은 충돌 뒤 회전이 풀려 구르기 시작할 때의 수구 방향 기준이라 밀어치기·끌어치기 차이도 반영됩니다.</li>
     <li><b>🎯 득점 라인 찾기</b>: 공을 맞히는 두께(정면~1/16, 좌·우)와 빈쿠션 각도를 세기·좌우 당점·상하 당점 조합과 함께 탐색해, 경로별로 가장 안정적인(조금 빗나가도 들어가는) 조합을 후보로 보여 줍니다. 후보를 누르면 두께·세기·당점이 모두 그 값으로 바뀝니다. <b>🔒 세기·당점 고정</b>을 켜면 지금 세기·당점은 그대로 두고 조준만 찾습니다.</li>
     <li><b>🔢 시스템 보조</b>(3구): 수구 진행선으로 파이브앤하프 수구수·1쿠션수·예상 3쿠션을 자동 계산해 실제 시뮬레이션 결과와 비교해 줍니다. 레일 숫자는 샷 방향에 맞춰 자동으로 돌아갑니다.</li>
@@ -686,7 +700,8 @@
   // 단위: px, frame(1/60초). 테이블 800x400 = 대대 비율(2:1), 다이아몬드 1포인트 = 100px
   const TABLE_W = 800;
   const TABLE_H = 400;
-  const BALL_R = 13;
+  let BALL_R = 13;          // 공 반지름(px). 테이블 크기 설정에 따라 바뀜
+  function setBallRadius(r) { BALL_R = r; }
 
   const PHYS = {
     SUB: 10,              // 프레임당 서브스텝
@@ -699,7 +714,8 @@
     BALL_E: 0.95,         // 공-공 반발계수
     TIP_TOP: 0.42,        // 상하 1팁당 구름회전량 (2.4팁 ≈ 자연 구름)
     TIP_SIDE: 0.2,        // 좌우 1팁당 회전량 (파이브앤하프 2팁 기준으로 보정)
-    STOP_V: 0.02
+    STOP_V: 0.02,
+    SCALE: 1              // 테이블 크기 배율 (대대 = 1, 작은 테이블일수록 같은 힘에 더 많은 테이블 길이를 굴러감)
   };
 
   function makeBall(x, y, kind, label) {
@@ -707,7 +723,7 @@
   }
 
   function shotSpeed(power) {
-    return 3 + (power / 100) * 20;
+    return (3 + (power / 100) * 20) * PHYS.SCALE;
   }
 
   // 수구 타격: 상하당점(tipY) → 구름회전 w, 좌우당점(tipX) → 수직축 회전 s (+ = 우회전/오른쪽 당점)
@@ -746,7 +762,7 @@
   function integrateBall(b, dt) {
     const ux = b.vx - b.wx, uy = b.vy - b.wy;
     const ul = Math.hypot(ux, uy);
-    const sd = PHYS.MU_SLIDE * dt;
+    const sd = PHYS.MU_SLIDE * PHYS.SCALE * dt;
     if (ul > 1e-4) {
       if (ul <= 3.5 * sd) {
         // 미끄럼 종료 → 자연 구름 (5v + 2w) / 7
@@ -761,7 +777,7 @@
     } else {
       const sp = Math.hypot(b.vx, b.vy);
       if (sp > 0) {
-        const r = Math.max(0, sp - PHYS.MU_ROLL * dt) / sp;
+        const r = Math.max(0, sp - PHYS.MU_ROLL * PHYS.SCALE * dt) / sp;
         b.vx *= r; b.vy *= r;
       }
       b.wx = b.vx; b.wy = b.vy;
@@ -861,6 +877,19 @@
       score, both, foul, cushions, cushBeforeSecond, cushBeforeFirst,
       hitA: hit.includes(1), hitB: hit.includes(2), firstHit: hit[0] || null
     };
+  }
+
+  // 쿠션 없는 빈 테이블에서 수구가 굴러가는 거리(px) — 세기 감각 표시용
+  function freeRollDistance(power, tipY) {
+    const b = makeBall(0, 0, 'cue');
+    launchBall(b, 0, power, 0, tipY);
+    let f = 0;
+    while (f < 5000) {
+      for (let k = 0; k < 4; k++) integrateBall(b, 0.25);
+      f++;
+      if (Math.hypot(b.vx, b.vy) < PHYS.STOP_V && Math.hypot(b.vx - b.wx, b.vy - b.wy) < PHYS.STOP_V) break;
+    }
+    return Math.hypot(b.x, b.y);
   }
 
   // 미리보기/탐색용 시뮬레이션
@@ -1368,7 +1397,8 @@
     ];
   })();
 
-  const QUIZ_CATS = [`전체 (${QUIZ_BANK.length}제)`, '득점 규칙', '파이브 앤 하프', '플러스 시스템', '볼 시스템', '앞돌리기', '뒤돌리기', '4구 분리각', '원쿠션·투쿠션', '끌어치기'];
+  const NOTE_CAT = '📕 오답 노트';
+  const QUIZ_CATS = [`전체 (${QUIZ_BANK.length}제)`, NOTE_CAT, '득점 규칙', '파이브 앤 하프', '플러스 시스템', '볼 시스템', '앞돌리기', '뒤돌리기', '4구 분리각', '원쿠션·투쿠션', '끌어치기'];
 
   // ===== 상태 =====
   const canvas = document.getElementById('tableCanvas');
@@ -1402,6 +1432,9 @@
     autoReset: false,
     lockSearch: false,
     speed: 1,
+    tableSize: 'learn',
+    quizLog: {},
+    sense: { active: false, ready: false, revealed: false, solutions: [], hits: [], rack: null, nearest: null, intro: '', resultHtml: '', userShot: null, stats: { tries: 0, scored: 0, angleErr: 0, angleN: 0 } },
     thickSide: 'R',
     thickTarget: 1,
     thickSel: null,
@@ -1420,7 +1453,8 @@
         stats: state.stats,
         quiz: { total: state.quiz.total, correct: state.quiz.correct },
         showPreview: state.showPreview, showSystem: state.showSystem, showTrail: state.showTrail,
-        autoReset: state.autoReset, lockSearch: state.lockSearch, speed: state.speed
+        autoReset: state.autoReset, lockSearch: state.lockSearch, speed: state.speed,
+        tableSize: state.tableSize, quizLog: state.quizLog, senseStats: state.sense.stats
       }));
     } catch (e) { /* 저장 불가 환경 */ }
   }
@@ -1432,7 +1466,60 @@
       if (d.quiz) { state.quiz.total = d.quiz.total || 0; state.quiz.correct = d.quiz.correct || 0; }
       ['showPreview', 'showSystem', 'showTrail', 'autoReset', 'lockSearch'].forEach(k => { if (typeof d[k] === 'boolean') state[k] = d[k]; });
       if ([0.25, 0.5, 1, 2].includes(d.speed)) state.speed = d.speed;
+      if (d.tableSize && TABLE_SIZES[d.tableSize]) state.tableSize = d.tableSize;
+      if (d.quizLog && typeof d.quizLog === 'object') state.quizLog = d.quizLog;
+      if (d.senseStats) Object.assign(state.sense.stats, d.senseStats);
     } catch (e) { /* 무시 */ }
+  }
+
+  // ===== 테이블 크기 =====
+  const TABLE_SIZES = {
+    learn: { name: '학습용', mm: 2844 },          // 공을 크게 그린 학습용 (거리는 대대 기준)
+    daedae: { name: '대대 실제 비율', mm: 2844 }, // 국제식 대대 2844 × 1422mm
+    jungdae: { name: '중대 실제 비율', mm: 2540 } // 중대 약 2540 × 1270mm (제조사마다 조금씩 다름)
+  };
+  const BALL_MM = { '3ball': 61.5, '4ball': 65.5 };
+  let tableKey = '';
+  function mmPerPx() { return TABLE_SIZES[state.tableSize].mm / TABLE_W; }
+  function ensureTableSize() {
+    const quiz = state.mode === 'quiz';
+    const rule = currentRule();
+    const key = `${state.tableSize}|${rule}|${quiz}`;
+    if (key === tableKey) return;
+    tableKey = key;
+    if (quiz || state.tableSize === 'learn') {
+      setBallRadius(13);
+      PHYS.SCALE = 1;
+    } else {
+      setBallRadius(BALL_MM[rule] / 2 / mmPerPx());
+      PHYS.SCALE = (2844 / TABLE_W) / mmPerPx();
+    }
+    separateBalls();
+    invalidatePreview();
+  }
+  function separateBalls() {
+    const bs = state.balls;
+    for (let it = 0; it < 6; it++) {
+      for (let i = 0; i < bs.length; i++) {
+        const a = bs[i];
+        a.x = Math.max(BALL_R, Math.min(TABLE_W - BALL_R, a.x));
+        a.y = Math.max(BALL_R, Math.min(TABLE_H - BALL_R, a.y));
+        for (let j = i + 1; j < bs.length; j++) {
+          const c = bs[j];
+          const d = Math.hypot(c.x - a.x, c.y - a.y);
+          if (d < BALL_R * 2 + 0.5) {
+            const nx = d > 0 ? (c.x - a.x) / d : 1, ny = d > 0 ? (c.y - a.y) / d : 0;
+            const push = (BALL_R * 2 + 0.5 - d) / 2;
+            a.x -= nx * push; a.y -= ny * push; c.x += nx * push; c.y += ny * push;
+          }
+        }
+      }
+    }
+  }
+  function tablesText(px) {
+    const t = px / TABLE_W;
+    const m = (px * mmPerPx()) / 1000;
+    return `${t.toFixed(1)}테이블(${m.toFixed(1)}m)`;
   }
 
   // ===== 유틸 =====
@@ -1454,7 +1541,10 @@
   function fmtTip(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1); }
 
   function aimForThickness(targetIdx, th, side) {
-    const cue = state.balls[0], t = state.balls[targetIdx];
+    return aimForThicknessOn(state.balls, targetIdx, th, side);
+  }
+  function aimForThicknessOn(balls, targetIdx, th, side) {
+    const cue = balls[0], t = balls[targetIdx];
     if (!t) return state.aimAngle;
     const dist = Math.hypot(t.x - cue.x, t.y - cue.y);
     const base = Math.atan2(t.y - cue.y, t.x - cue.x);
@@ -1508,12 +1598,16 @@
         state.sub = key; applyFormulaPreset(key); renderSubPills();
       }));
     } else if (state.mode === 'play') {
-      [['3ball', '3구 실전 (3쿠션)'], ['4ball', '4구 실전 (빨간 공 2개)']].forEach(([r, name]) =>
-        add(name, state.playRule === r, () => { state.playRule = r; setupPlayMode(); renderSubPills(); }));
+      [['3ball', false, '3구 실전 (3쿠션)'], ['4ball', false, '4구 실전 (빨간 공 2개)'], ['3ball', true, '🎯 감각 테스트 3구'], ['4ball', true, '🎯 감각 테스트 4구']].forEach(([r, sense, name]) =>
+        add(name, state.playRule === r && state.sense.active === sense, () => {
+          state.playRule = r; state.sense.active = sense;
+          renderSubPills();
+          if (sense) setupSenseTest(); else setupPlayMode();
+        }));
     } else {
       QUIZ_CATS.forEach((c, idx) => {
         const active = (state.quiz.filter || QUIZ_CATS[0]) === c;
-        add(c, active, () => {
+        add(c === NOTE_CAT ? `${c} (${noteIds().length})` : c, active, () => {
           state.quiz.filter = idx === 0 ? null : c;
           state.quiz.deck = [];
           renderSubPills();
@@ -1589,6 +1683,8 @@
 
   function setupPlayMode() {
     const rule = state.playRule;
+    state.searchToken++;
+    renderSenseBox();
     state.balls = makeBalls(randomRack(rule));
     state.markers = [];
     const t = state.balls[1];
@@ -1624,10 +1720,11 @@
     if (isQuiz) {
       nextQuiz();
     } else if (state.mode === 'play') {
-      setupPlayMode();
+      if (state.sense.active) setupSenseTest(); else setupPlayMode();
     } else {
       applyFormulaPreset(state.sub);
     }
+    if (!isSenseActive()) renderSenseBox();
     updateHud();
   }
 
@@ -1637,7 +1734,8 @@
     $('strokeSlider').value = state.tipY;
 
     const pLabel = state.power < 35 ? '약타' : (state.power < 60 ? '중타' : (state.power < 80 ? '중강타' : '강타'));
-    $('powerVal').textContent = `${state.power}% (${pLabel})`;
+    ensureTableSize();
+    $('powerVal').textContent = `${state.power}% (${pLabel}) · 빈 테이블 ${tablesText(freeRollDistance(state.power, state.tipY))}`;
 
     const tx = state.tipX, ty = state.tipY;
     $('sideSpinVal').textContent = tx === 0 ? '중앙 (0팁)' : (tx > 0 ? `오른쪽 ${fmtTip(tx)}팁` : `왼쪽 ${fmtTip(-tx)}팁`);
@@ -1660,7 +1758,8 @@
     $('tgAuto').classList.toggle('on', state.autoReset);
     $('tgLock').classList.toggle('on', state.lockSearch);
     $('speedBtn').textContent = `속도 ×${state.speed}`;
-    $('strikeBtn').disabled = state.isMoving;
+    $('strikeBtn').disabled = state.isMoving || (isSenseActive() && !state.sense.ready);
+    $('tableBtn').textContent = `📏 테이블: ${TABLE_SIZES[state.tableSize].name}`;
     invalidatePreview();
   }
 
@@ -1682,11 +1781,12 @@
   let previewKey = '';
   function invalidatePreview() { previewKey = ''; }
   function makePreviewKey() {
-    return [state.mode, currentRule(), state.aimAngle.toFixed(5), state.power, state.tipX, state.tipY,
+    return [state.mode, currentRule(), state.tableSize, state.aimAngle.toFixed(5), state.power, state.tipX, state.tipY,
       state.balls.map(b => b.x.toFixed(1) + ',' + b.y.toFixed(1)).join(';')].join('|');
   }
 
   function getPreview() {
+    ensureTableSize();
     const key = makePreviewKey();
     if (key === previewKey && previewCache) return previewCache;
     previewKey = key;
@@ -1814,6 +1914,19 @@
   function updatePreviewHud(sim) {
     const rule = currentRule();
     if (state.mode === 'quiz') return;
+    const distEl = $('hudDist');
+    if (isSenseActive() && !state.sense.revealed) {
+      $('hudTracker').textContent = '감각 테스트: 예상 결과 숨김';
+      $('hudTracker').classList.remove('good');
+      $('hudAim').textContent = `조준 ${deg(state.aimAngle).toFixed(1)}°`;
+      distEl.textContent = '수구 이동: 숨김';
+      $('systemBox').classList.add('hidden');
+      updateThickHighlight(null);
+      return;
+    }
+    let len = 0;
+    for (let i = 1; i < sim.cuePath.length; i++) len += Math.hypot(sim.cuePath[i].x - sim.cuePath[i - 1].x, sim.cuePath[i].y - sim.cuePath[i - 1].y);
+    distEl.textContent = `수구 예상 이동 ≈ ${tablesText(len)}`;
     let txt;
     if (rule === '3ball') {
       const cb = sim.cushBeforeSecond;
@@ -2237,13 +2350,14 @@
     let sim = null;
     let orient = null;
     const isQuiz = state.mode === 'quiz';
+    const hidden = isSenseActive() && !state.sense.revealed;
     if (!isQuiz && !state.isMoving) {
       sim = getPreview();
       if (rule === '3ball') {
-        orient = (state.showSystem && sim.system && sim.system.ok) ? sim.system : { flipX: false, flipY: false };
+        orient = (!hidden && state.showSystem && sim.system && sim.system.ok) ? sim.system : { flipX: false, flipY: false };
       }
     } else if (!isQuiz && rule === '3ball') {
-      orient = (previewCache && previewCache.system && previewCache.system.ok && state.showSystem) ? previewCache.system : { flipX: false, flipY: false };
+      orient = (!hidden && previewCache && previewCache.system && previewCache.system.ok && state.showSystem) ? previewCache.system : { flipX: false, flipY: false };
     } else if (isQuiz && rule === '3ball' && state.quiz.current && state.quiz.current.labels !== false) {
       orient = { flipX: false, flipY: false };
     }
@@ -2251,7 +2365,7 @@
     thickCallout = null;
     drawTrail();
     if (sim) {
-      if (state.showPreview) {
+      if (state.showPreview && !hidden) {
         drawPreview(sim);
         if (rule === '3ball' && state.showSystem) drawSystemOverlay(sim.system);
       }
@@ -2269,6 +2383,14 @@
   // ===== 실제 타격 =====
   function strike() {
     if (state.isMoving || state.mode === 'quiz') return;
+    if (isSenseActive() && !state.sense.ready) return;
+    ensureTableSize();
+    if (isSenseActive() && !state.sense.revealed) {
+      const pv = getPreview();
+      state.sense.userShot = { angle: state.aimAngle, p: state.power, tx: state.tipX, ty: state.tipY, thick: pv.thickness };
+    } else {
+      state.sense.userShot = null;
+    }
     state.savedRack = snapshot();
     state.balls.forEach(b => { b.vx = b.vy = b.wx = b.wy = b.s = 0; });
     launchBall(state.balls[0], state.aimAngle, state.power, state.tipX, state.tipY);
@@ -2331,6 +2453,14 @@
       else { msg = `아쉽습니다 — 빨간 공 2개를 모두 맞혀야 합니다 (적구1 ${j.hitA ? 'O' : 'X'}, 적구2 ${j.hitB ? 'O' : 'X'})`; kind = 'lose'; }
     }
     setBanner(msg + '  ↩ R 키 또는 [샷 전으로]로 같은 배치를 다시 칠 수 있습니다.', kind);
+    if (isSenseActive() && state.sense.userShot) {
+      const ss = state.sense;
+      ss.stats.tries++;
+      if (j.score) ss.stats.scored++;
+      ss.resultHtml = senseCompare(ss.userShot, j);
+      ss.userShot = null;
+      renderSenseBox(ss.resultHtml + senseButtons(false));
+    }
     $('strikeBtn').disabled = false;
     updateHud();
     saveStore();
@@ -2351,9 +2481,10 @@
   }
   function sideTipText(tx) { return tx === 0 ? '좌우 무회전' : (tx > 0 ? `오른쪽 ${fmtTip(tx)}팁` : `왼쪽 ${fmtTip(-tx)}팁`); }
   function topTipText(ty) { return ty === 0 ? '중단' : (ty > 0 ? `상단 ${fmtTip(ty)}팁` : `하단 ${fmtTip(-ty)}팁`); }
+  function ballName(balls, idx) { const b = balls[idx]; return b ? b.label.replace(/\(.*\)/, '') : '공'; }
 
   function searchCombos(rule, locked) {
-    if (locked) return { direct: [[state.power, state.tipX, state.tipY]], bank: [[state.power, state.tipX, state.tipY]] };
+    if (locked) return { direct: [[locked.p, locked.tx, locked.ty]], bank: [[locked.p, locked.tx, locked.ty]] };
     const direct = [];
     if (rule === '3ball') {
       for (const p of [50, 65, 80, 95]) for (let tx = -3; tx <= 3; tx++) for (const ty of [0, 1, 2]) direct.push([p, tx, ty]);
@@ -2363,9 +2494,8 @@
     return { direct, bank: [[40, 0, 1], [55, 0, 0], [55, 0, 1], [55, -2, 1], [55, 2, 1], [70, 0, 1]] };
   }
 
-  function buildSearchTasks(rule, locked) {
+  function buildSearchTasks(balls, rule, locked) {
     const combos = searchCombos(rule, locked);
-    const balls = state.balls;
     const cue = balls[0];
     const aims = [];
     balls.forEach((b, t) => {
@@ -2373,7 +2503,7 @@
       for (const side of ['L', 'R']) {
         for (const th of TH_GRID) {
           if (th === 1 && side === 'R') continue;
-          aims.push({ angle: aimForThickness(t, th, side), target: t, side, th });
+          aims.push({ angle: aimForThicknessOn(balls, t, th, side), target: t, side, th });
         }
       }
     });
@@ -2413,12 +2543,86 @@
     return parts;
   }
 
-  function describeRoute(parts) {
-    return parts.map(p => {
-      if (p[0] !== '#') return p;
-      const b = state.balls[parseInt(p.slice(1), 10)];
-      return b ? b.label.replace(/\(.*\)/, '') : '공';
-    }).join('→');
+  function describeRoute(parts, balls) {
+    return parts.map(p => (p[0] !== '#' ? p : ballName(balls, parseInt(p.slice(1), 10)))).join('→');
+  }
+
+  function shotThickText(c, balls) {
+    if (c.kind === 'bank') return '빈쿠션(쿠션 먼저)';
+    return `${ballName(balls, c.target)} ${c.th >= 0.999 ? '정면' : (c.side === 'L' ? '왼쪽' : '오른쪽') + ' ' + thName(c.th)}`;
+  }
+
+  // 탐색 실행 → Promise<{ candidates, hits, routes }>
+  // opts: { locked: {p,tx,ty} | null, isCancelled: () => bool, onProgress: (text) => void }
+  function runLineSearch(ballsIn, rule, opts) {
+    const balls = ballsIn.map(b => ({ ...b }));
+    const tasks = buildSearchTasks(balls, rule, opts.locked);
+    const fast = { maxFrames: 1100, earlyStop: true, stopWhenCueStops: true, sub: 5 };
+    const full = { maxFrames: 1500, earlyStop: true };
+    const hits = [];
+    let i = 0;
+    return new Promise(resolve => {
+      const finish = () => {
+        const groups = new Map();
+        hits.forEach(h => {
+          const key = h.sig.join('-');
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(h);
+        });
+        const results = [];
+        groups.forEach(list => {
+          const picks = [];
+          const n = Math.min(5, list.length);
+          for (let k = 0; k < n; k++) picks.push(list[Math.floor((k + 0.5) * list.length / n)]);
+          let best = null;
+          picks.forEach(h => {
+            const sim = simulateShot(balls, h.angle, h.p, h.tx, h.ty, rule, full);
+            if (!sim.score) return;
+            let ok = 1, tot = 1;
+            for (const da of [-0.6, -0.3, 0.3, 0.6]) {
+              tot++;
+              if (simulateShot(balls, norm(h.angle + da * Math.PI / 180), h.p, h.tx, h.ty, rule, full).score) ok++;
+            }
+            for (const dp of [-7, 7]) {
+              tot++;
+              const p2 = Math.max(15, Math.min(100, h.p + dp));
+              if (simulateShot(balls, h.angle, p2, h.tx, h.ty, rule, full).score) ok++;
+            }
+            const robust = ok / tot;
+            // 같은 안정도면 무난한 당점·단순한 경로를 우선
+            const natural = -Math.abs(h.tx) * 0.02 - Math.abs(h.ty - (rule === '3ball' ? 1 : 0)) * 0.01 + list.length * 0.0005;
+            const extraCush = rule === '3ball' ? Math.max(0, sim.cushBeforeSecond - 3) : sim.cushBeforeSecond;
+            const simple = -extraCush * 0.012 - (h.kind === 'bank' ? 0.03 : 0);
+            const score = robust + natural + simple;
+            if (!best || score > best.score) best = { ...h, robust, score, cushions: sim.cushBeforeSecond };
+          });
+          if (best) results.push(best);
+        });
+        results.sort((a, b) => b.score - a.score);
+        const decorate = c => ({ ...c, thickText: shotThickText(c, balls), route: describeRoute(c.sig, balls) });
+        resolve({ candidates: results.slice(0, 6).map(decorate), routes: results.length, hits: hits.map(decorate) });
+      };
+      const chunk = () => {
+        if (opts.isCancelled && opts.isCancelled()) return;
+        const t0 = performance.now();
+        while (i < tasks.length && performance.now() - t0 < 35) {
+          const t = tasks[i++];
+          const r = simulateShot(balls, t.angle, t.p, t.tx, t.ty, rule, fast);
+          if (r.score && (t.kind === 'direct' || (r.events[0] && r.events[0].type === 'cushion'))) {
+            hits.push({ ...t, sig: shotSignature(r.events, rule) });
+          }
+        }
+        if (i < tasks.length) {
+          if (opts.onProgress) opts.onProgress(`두께·세기·당점 조합 ${tasks.length.toLocaleString()}가지 탐색 중… ${Math.round((i / tasks.length) * 100)}%`);
+          setTimeout(chunk, 0);
+          return;
+        }
+        if (opts.onProgress) opts.onProgress('찾은 라인의 안정도를 검증하는 중…');
+        setTimeout(() => { if (!(opts.isCancelled && opts.isCancelled())) finish(); }, 0);
+      };
+      if (opts.onProgress) opts.onProgress(`두께·세기·당점 조합 ${tasks.length.toLocaleString()}가지 탐색 중… 0%`);
+      setTimeout(chunk, 0);
+    });
   }
 
   function applyCandidate(c, i) {
@@ -2427,7 +2631,7 @@
     if (c.kind === 'direct') { state.thickTarget = c.target; state.thickSide = c.side; }
     syncControls();
     invalidatePreview();
-    setBanner(`후보 ${i + 1} 적용: ${c.thickText} · 파워 ${c.p}% · ${topTipText(c.ty)} · ${sideTipText(c.tx)} — ${c.route}`, 'win');
+    if (i >= 0) setBanner(`후보 ${i + 1} 적용: ${c.thickText} · 파워 ${c.p}% · ${topTipText(c.ty)} · ${sideTipText(c.tx)} — ${c.route}`, 'win');
   }
 
   function renderCandidates(status) {
@@ -2456,101 +2660,216 @@
 
   function findScoringLines() {
     if (state.isMoving || state.mode === 'quiz') return;
+    if (isSenseActive() && !state.sense.revealed) {
+      setBanner('감각 테스트 중에는 득점 라인을 볼 수 없습니다. 먼저 쳐 본 뒤 [정답 궤적 보기]를 누르세요.', 'lose');
+      return;
+    }
     const token = ++state.searchToken;
     const rule = currentRule();
-    const balls = state.balls.map(b => ({ ...b }));
-    const tasks = buildSearchTasks(rule, state.lockSearch);
-    const fast = { maxFrames: 1100, earlyStop: true, stopWhenCueStops: true, sub: 5 };
-    const full = { maxFrames: 1500, earlyStop: true };
-    const hits = [];
-    let i = 0;
     state.candidates = [];
     renderCandidates();
-
-    const finish = () => {
-      // 1) 경로(쿠션·공 순서)별로 묶기
-      const groups = new Map();
-      hits.forEach(h => {
-        const key = h.sig.join('-');
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(h);
-      });
-      // 2) 그룹마다 몇 개를 정밀 검증 + 안정도 측정
-      const results = [];
-      groups.forEach(list => {
-        const picks = [];
-        const n = Math.min(5, list.length);
-        for (let k = 0; k < n; k++) picks.push(list[Math.floor((k + 0.5) * list.length / n)]);
-        let best = null;
-        picks.forEach(h => {
-          const sim = simulateShot(balls, h.angle, h.p, h.tx, h.ty, rule, full);
-          if (!sim.score) return;
-          let ok = 1, tot = 1;
-          for (const da of [-0.6, -0.3, 0.3, 0.6]) {
-            tot++;
-            if (simulateShot(balls, norm(h.angle + da * Math.PI / 180), h.p, h.tx, h.ty, rule, full).score) ok++;
-          }
-          for (const dp of [-7, 7]) {
-            tot++;
-            const p2 = Math.max(15, Math.min(100, h.p + dp));
-            if (simulateShot(balls, h.angle, p2, h.tx, h.ty, rule, full).score) ok++;
-          }
-          const robust = ok / tot;
-          // 같은 안정도면 무난한 당점(좌우 작게, 3구는 상단 1팁 근처)을 우선
-          const natural = -Math.abs(h.tx) * 0.02 - Math.abs(h.ty - (rule === '3ball' ? 1 : 0)) * 0.01 + list.length * 0.0005;
-          // 같은 안정도면 단순한 경로(4구: 쿠션 적게·직접 맞히기, 3구: 쿠션 3회에 가깝게)를 우선
-          const extraCush = rule === '3ball' ? Math.max(0, sim.cushBeforeSecond - 3) : sim.cushBeforeSecond;
-          const simple = -extraCush * 0.012 - (h.kind === 'bank' ? 0.03 : 0);
-          const score = robust + natural + simple;
-          if (!best || score > best.score) best = { ...h, robust, score, cushions: sim.cushBeforeSecond };
-        });
-        if (best) results.push(best);
-      });
-      results.sort((a, b) => b.score - a.score);
-      state.candidates = results.slice(0, 6).map(c => ({
-        ...c,
-        thickText: c.kind === 'bank' ? '빈쿠션(쿠션 먼저)' : `${state.balls[c.target].label.replace(/\(.*\)/, '')} ${c.th >= 0.999 ? '정면' : (c.side === 'L' ? '왼쪽' : '오른쪽') + ' ' + thName(c.th)}`,
-        route: describeRoute(c.sig)
-      }));
+    const locked = state.lockSearch ? { p: state.power, tx: state.tipX, ty: state.tipY } : null;
+    runLineSearch(state.balls, rule, {
+      locked,
+      isCancelled: () => token !== state.searchToken,
+      onProgress: t => renderCandidates('🎯 ' + t)
+    }).then(res => {
+      if (token !== state.searchToken) return;
+      state.candidates = res.candidates;
       if (!state.candidates.length) {
         renderCandidates(state.lockSearch
           ? '현재 세기·당점으로는 득점 라인을 찾지 못했습니다. [🔒 세기·당점 고정]을 끄면 세기·당점까지 바꿔 가며 찾아 줍니다.'
           : '이 배치에서는 득점 라인을 찾지 못했습니다. 공 위치를 조금 바꿔 보세요.');
       } else {
         renderCandidates();
-        applyCandidate(state.candidates[0], 0);
-        setBanner(`득점 경로 ${results.length}가지 중 안정도 높은 ${state.candidates.length}개를 골랐습니다. 1번 후보를 적용했습니다 — 다른 후보를 누르면 두께·세기·당점이 함께 바뀝니다.`, 'win');
+        applyCandidate(state.candidates[0], -1);
+        setBanner(`득점 경로 ${res.routes}가지 중 안정도 높은 ${state.candidates.length}개를 골랐습니다. 1번 후보를 적용했습니다 — 다른 후보를 누르면 두께·세기·당점이 함께 바뀝니다.`, 'win');
       }
-    };
+    });
+  }
 
-    const chunk = () => {
-      if (token !== state.searchToken) return;
-      const t0 = performance.now();
-      while (i < tasks.length && performance.now() - t0 < 35) {
-        const t = tasks[i++];
-        const r = simulateShot(balls, t.angle, t.p, t.tx, t.ty, rule, fast);
-        if (r.score && (t.kind === 'direct' || (r.events[0] && r.events[0].type === 'cushion'))) {
-          hits.push({ ...t, sig: shotSignature(r.events, rule) });
-        }
+  // ===== 감각 테스트 =====
+  function isSenseActive() { return state.mode === 'play' && state.sense.active; }
+
+  function senseStatsText() {
+    const s = state.sense.stats;
+    if (!s.tries) return '아직 기록이 없습니다.';
+    const avg = s.angleN ? (s.angleErr / s.angleN).toFixed(1) : '-';
+    return `시도 ${s.tries} · 득점 ${s.scored} (${Math.round((s.scored / s.tries) * 100)}%) · 평균 조준 오차 ${avg}°`;
+  }
+
+  function renderSenseBox(html) {
+    const box = $('senseBox');
+    box.classList.toggle('hidden', !isSenseActive());
+    if (!isSenseActive()) return;
+    box.innerHTML = (html || '') + `<div class="hint" style="margin-top:6px;">📊 ${senseStatsText()}</div>`;
+    box.querySelectorAll('[data-sense]').forEach(b => {
+      b.onclick = () => {
+        const act = b.dataset.sense;
+        if (act === 'retry') { state.sense.revealed = false; restoreSnapshot(state.sense.rack, '같은 문제를 다시 쳐 보세요. 예상 궤적은 숨겨져 있습니다.'); renderSenseBox(state.sense.intro); }
+        else if (act === 'reveal') revealSenseAnswer();
+        else if (act === 'next') setupSenseTest();
+      };
+    });
+  }
+
+  function setupSenseTest(attempt = 1) {
+    const rule = state.playRule;
+    const token = ++state.searchToken;
+    state.sense.revealed = false;
+    state.sense.ready = false;
+    state.sense.result = null;
+    state.balls = makeBalls(randomRack(rule));
+    state.markers = [];
+    const t = state.balls[1];
+    state.aimAngle = Math.atan2(t.y - state.balls[0].y, t.x - state.balls[0].x);
+    state.power = rule === '3ball' ? 65 : 45; state.tipX = 0; state.tipY = 0;
+    finishSetup();
+    state.searchToken = token;
+    $('strikeBtn').disabled = true;
+    $('formulaTitle').textContent = rule === '3ball' ? '🎯 감각 테스트 · 3구' : '🎯 감각 테스트 · 4구';
+    $('formulaTag').textContent = '예상 궤적 없음';
+    $('formulaExpr').textContent = '방법';
+    $('formulaResult').textContent = '조준·두께·세기·당점을 감으로 정하고 치기 → 정답과 비교';
+    $('formulaDesc').textContent = '득점 가능한 배치만 출제됩니다. 예상 궤적과 두께·분리각 표시는 숨겨지고, 친 뒤에 가장 가까운 정답과 조준·두께·세기·당점 차이를 알려 줍니다.';
+    $('recChips').innerHTML = '';
+    renderSenseBox(`<b>문제 준비 중…</b> 득점 가능한 배치를 고르고 있습니다 (${attempt}번째 배치 검사)`);
+    setBanner('감각 테스트 문제를 준비하고 있습니다…');
+    runLineSearch(state.balls, rule, {
+      locked: null,
+      isCancelled: () => token !== state.searchToken || !isSenseActive(),
+      onProgress: () => {}
+    }).then(res => {
+      if (token !== state.searchToken || !isSenseActive()) return;
+      const good = res.candidates.filter(c => c.robust >= 0.55);
+      if (!good.length && attempt < 8) { setupSenseTest(attempt + 1); return; }
+      state.sense.solutions = res.candidates;
+      state.sense.hits = res.hits;
+      state.sense.rack = snapshot();
+      state.savedRack = state.sense.rack;
+      state.sense.ready = true;
+      $('strikeBtn').disabled = false;
+      state.sense.intro = `<b>문제 준비 완료.</b> 득점 경로가 ${res.routes}가지 있는 배치입니다. 감으로 조준·두께·세기·당점을 정하고 치세요.`;
+      renderSenseBox(state.sense.intro);
+      setBanner('감각 테스트: 예상 궤적 없이 쳐 보세요! (두께 버튼은 쓸 수 있습니다)');
+    });
+  }
+
+  function senseCompare(user, j) {
+    const s = state.sense;
+    const balls = s.rack.balls;
+    const pool = s.hits.length ? s.hits : s.solutions;
+    if (!pool.length) return '정답 정보를 찾지 못했습니다.';
+    const rule = currentRule();
+    const ranked = pool.map(h => {
+      const da = Math.abs(deg(norm(h.angle - user.angle)));
+      return { h, d: da + Math.abs(h.p - user.p) / 8 + Math.abs(h.tx - user.tx) * 0.8 + Math.abs(h.ty - user.ty) * 0.5 };
+    }).sort((x, y) => x.d - y.d);
+    // 빠른 탐색 결과는 정밀 시뮬레이션으로 다시 확인
+    let best = null;
+    for (const r of ranked.slice(0, 12)) {
+      if (simulateShot(balls, r.h.angle, r.h.p, r.h.tx, r.h.ty, rule, { maxFrames: 1500, earlyStop: true }).score) { best = r.h; break; }
+    }
+    if (!best) best = s.solutions[0] || ranked[0].h;
+    s.nearest = best;
+    const dAng = deg(norm(best.angle - user.angle));
+    const parts = [];
+    parts.push(Math.abs(dAng) < 0.15 ? '조준 거의 같음' : `조준을 ${dAng > 0 ? '오른쪽' : '왼쪽'}으로 ${Math.abs(dAng).toFixed(1)}°`);
+    if (best.kind === 'direct') {
+      if (user.thick && user.thick.idx === best.target) {
+        const uName = (user.thick.th >= 0.97 ? '정면' : `${user.thick.side} ${thName(user.thick.th)}`);
+        const bName = best.th >= 0.999 ? '정면' : `${best.side === 'L' ? '왼쪽' : '오른쪽'} ${thName(best.th)}`;
+        parts.push(uName === bName ? `두께 ${bName} 맞음` : `두께 ${uName} → ${bName}`);
+      } else {
+        parts.push(`${ballName(balls, best.target)}을(를) 먼저 맞혀야 함`);
       }
-      if (i < tasks.length) {
-        renderCandidates(`🎯 두께·세기·당점 조합 ${tasks.length.toLocaleString()}가지 탐색 중… ${Math.round((i / tasks.length) * 100)}%`);
-        setTimeout(chunk, 0);
-        return;
-      }
-      renderCandidates('🎯 찾은 라인의 안정도를 검증하는 중…');
-      setTimeout(() => { if (token === state.searchToken) finish(); }, 0);
-    };
-    renderCandidates(`🎯 두께·세기·당점 조합 ${tasks.length.toLocaleString()}가지 탐색 중… 0%`);
-    setTimeout(chunk, 0);
+    } else {
+      parts.push('쿠션을 먼저 맞히는 빈쿠션');
+    }
+    const dp = best.p - user.p;
+    parts.push(dp === 0 ? '파워 같음' : `파워 ${dp > 0 ? '+' : ''}${dp}%`);
+    const dtx = best.tx - user.tx, dty = best.ty - user.ty;
+    if (dtx !== 0) parts.push(`좌우 당점 ${dtx > 0 ? '오른쪽으로' : '왼쪽으로'} ${fmtTip(Math.abs(dtx))}팁`);
+    if (dty !== 0) parts.push(`상하 당점 ${dty > 0 ? '위로' : '아래로'} ${fmtTip(Math.abs(dty))}팁`);
+    if (dtx === 0 && dty === 0) parts.push('당점 같음');
+    s.stats.angleErr += Math.abs(dAng); s.stats.angleN++;
+    return `<b>${j.score ? '✅ 득점 성공!' : '❌ 노골'}</b><br>` +
+      `가장 가까운 정답: <b>${best.thickText} · 파워 ${best.p}% · ${topTipText(best.ty)} · ${sideTipText(best.tx)}</b> (${best.route})<br>` +
+      `내 샷 대비: ${parts.join(' · ')}`;
+  }
+
+  function revealSenseAnswer() {
+    const s = state.sense;
+    if (!s.rack) return;
+    s.revealed = true;
+    restoreSnapshot(s.rack, '정답 궤적입니다. 예상 궤적이 보이는 상태로 직접 쳐서 확인해 보세요.');
+    state.candidates = s.solutions;
+    renderCandidates();
+    if (s.nearest) applyCandidate(s.nearest, -1);
+    else if (s.solutions[0]) applyCandidate(s.solutions[0], -1);
+    renderSenseBox(s.resultHtml + senseButtons(true));
+  }
+
+  function senseButtons(revealed) {
+    return `<div class="action-row" style="margin-top:8px;">
+      <button class="btn btn-retry" data-sense="${revealed ? 'retry' : 'reveal'}">${revealed ? '↩ 같은 문제 다시 (궤적 숨김)' : '👁 정답 궤적 보기'}</button>
+      <button class="btn btn-new" data-sense="next">다음 문제 →</button>
+    </div>`;
   }
 
   // ===== 퀴즈 =====
+  function noteIds() {
+    return QUIZ_BANK.filter(q => state.quizLog[q.id] && state.quizLog[q.id].last === false).map(q => q.id);
+  }
+  function quizPool() {
+    const f = state.quiz.filter;
+    if (f === NOTE_CAT) { const ids = noteIds(); return QUIZ_BANK.filter(q => ids.includes(q.id)); }
+    return f ? QUIZ_BANK.filter(q => q.cat === f) : QUIZ_BANK;
+  }
+  let resetArmed = false;
+  function renderQuizStats() {
+    const el = $('quizStats');
+    if (!el) return;
+    const cats = QUIZ_CATS.slice(2);
+    const chips = cats.map(c => {
+      let ok = 0, tot = 0;
+      QUIZ_BANK.filter(q => q.cat === c).forEach(q => { const l = state.quizLog[q.id]; if (l) { ok += l.c; tot += l.c + l.w; } });
+      if (!tot) return `<span class="stat-chip">${c} -</span>`;
+      const pct = Math.round((ok / tot) * 100);
+      return `<span class="stat-chip ${pct < 60 ? 'weak' : (pct >= 85 ? 'good' : '')}">${c} ${ok}/${tot} (${pct}%)</span>`;
+    }).join('');
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span>📊 카테고리별 정답률 · 오답 노트 ${noteIds().length}문항</span>
+      <button class="icon-btn" id="quizResetBtn">${resetArmed ? '한 번 더 누르면 초기화' : '퀴즈 기록 초기화'}</button></div>
+      <div class="stat-grid">${chips}</div>`;
+    $('quizResetBtn').onclick = () => {
+      if (!resetArmed) { resetArmed = true; renderQuizStats(); setTimeout(() => { resetArmed = false; renderQuizStats(); }, 3000); return; }
+      resetArmed = false;
+      state.quizLog = {}; state.quiz.total = 0; state.quiz.correct = 0; state.quiz.streak = 0;
+      saveStore(); updateHud(); renderSubPills(); renderQuizStats();
+    };
+  }
+
   function nextQuiz() {
     const qz = state.quiz;
-    const pool = qz.filter ? QUIZ_BANK.filter(q => q.cat === qz.filter) : QUIZ_BANK;
+    const pool = quizPool();
+    renderQuizStats();
+    if (!pool.length) {
+      qz.current = null; qz.answered = false; qz.deck = [];
+      state.balls = [];
+      $('formulaTitle').textContent = '오답 노트가 비었습니다 🎉';
+      $('formulaTag').textContent = '0문항';
+      $('formulaExpr').textContent = '오답 노트';
+      $('formulaResult').textContent = '틀린 문제가 없습니다. 다른 카테고리를 풀어 보세요.';
+      $('formulaDesc').textContent = '퀴즈에서 틀린 문제는 자동으로 여기에 모이고, 다시 맞히면 빠집니다.';
+      $('quizOptions').innerHTML = '';
+      $('quizFeedback').innerHTML = '';
+      return;
+    }
+    const poolIds = pool.map(q => q.id);
+    qz.deck = qz.deck.filter(id => poolIds.includes(id));
     if (!qz.deck.length) {
-      qz.deck = pool.map(q => q.id).sort(() => Math.random() - 0.5);
+      qz.deck = poolIds.sort(() => Math.random() - 0.5);
       if (qz.current && qz.deck.length > 1 && qz.deck[0] === qz.current.id) qz.deck.push(qz.deck.shift());
     }
     const id = qz.deck.shift();
@@ -2593,6 +2912,10 @@
     qz.answered = true;
     qz.total++;
     const ok = opt === q.answer;
+    const log = state.quizLog[q.id] || { c: 0, w: 0, last: null };
+    if (ok) log.c++; else log.w++;
+    log.last = ok;
+    state.quizLog[q.id] = log;
     if (ok) { qz.correct++; qz.streak++; btn.classList.add('correct'); }
     else {
       qz.streak = 0;
@@ -2604,9 +2927,13 @@
     fb.textContent = (ok ? '✅ 정답! ' : `❌ 오답 (정답: ${q.answer}). `) + q.explain;
     $('quizFeedback').innerHTML = '';
     $('quizFeedback').appendChild(fb);
-    setBanner(ok ? `정답입니다! 연속 ${qz.streak}문제` : '정답 궤적을 확인해 보세요.', ok ? 'win' : 'lose');
+    setBanner(ok
+      ? `정답입니다! 연속 ${qz.streak}문제${qz.filter === NOTE_CAT ? ' · 오답 노트에서 뺐습니다' : ''}`
+      : '정답 궤적을 확인해 보세요. 이 문제는 📕 오답 노트에 저장됐습니다.', ok ? 'win' : 'lose');
     updateHud();
     saveStore();
+    renderSubPills();
+    renderQuizStats();
   }
 
   // ===== 입력 =====
@@ -2733,7 +3060,7 @@
       setupModeView();
       return;
     }
-    setupPlayMode();
+    if (state.sense.active) setupSenseTest(); else setupPlayMode();
   };
   $('resetPresetBtn').onclick = () => applyFormulaPreset(state.sub);
   $('findBtn').onclick = findScoringLines;
@@ -2802,6 +3129,16 @@
     const speeds = [1, 0.5, 0.25, 2];
     state.speed = speeds[(speeds.indexOf(state.speed) + 1) % speeds.length];
     syncControls(); saveStore();
+  };
+  $('tableBtn').onclick = () => {
+    const keys = Object.keys(TABLE_SIZES);
+    state.tableSize = keys[(keys.indexOf(state.tableSize) + 1) % keys.length];
+    ensureTableSize();
+    syncControls(); saveStore();
+    state.candidates = []; renderCandidates();
+    setBanner(state.tableSize === 'learn'
+      ? '학습용 테이블: 공을 크게 그려 두께를 보기 쉽게 했습니다 (공식 배치 기준).'
+      : `${TABLE_SIZES[state.tableSize].name}: 실제 공 크기 비율과 거리감을 적용했습니다. 배치가 달라 보이면 🎯 득점 라인 찾기로 다시 맞춰 보세요.`);
   };
   $('nextQuizBtn').onclick = nextQuiz;
   $('helpBtn').onclick = () => $('helpDialog').showModal();
