@@ -514,7 +514,7 @@
     </div>
   </div>
   <div class="main-tabs">
-    <button class="tab-btn active" data-mode="4ball">4구 공식 (7)</button>
+    <button class="tab-btn active" data-mode="4ball">4구 공식 (8)</button>
     <button class="tab-btn" data-mode="3ball">3구 공식 (7)</button>
     <button class="tab-btn" data-mode="play">직접 치기</button>
     <button class="tab-btn" data-mode="quiz" id="quizTab">실전 퀴즈 (23)</button>
@@ -556,7 +556,7 @@
       <button class="mini-btn" id="tgAuto">⟲ 샷 후 자동 복귀</button>
       <button class="mini-btn" id="tgLock" title="켜면 득점 라인 찾기가 현재 세기·당점은 그대로 두고 조준만 찾습니다">🔒 세기·당점 고정</button>
       <button class="mini-btn" id="speedBtn" title="재생 속도">속도 ×1</button>
-      <button class="mini-btn on" id="tgSep" title="충돌 지점의 분리각 호와 각도 표시">📐 분리각</button>
+      <button class="mini-btn on" id="tgSep" title="분리각·반사각 호와 각도 표시">📐 각도 표시</button>
       <button class="mini-btn" id="tableBtn" title="공과 테이블 크기 비율 · 세기 거리감">📏 테이블: 학습용</button>
     </div>
   </div>
@@ -578,6 +578,7 @@
         <span class="tag" id="formulaTag">핵심 원리</span>
       </div>
       <div class="recommend-chips" id="recChips"></div>
+      <div class="recommend-chips hidden" id="presetTools"></div>
       <div class="formula-box">
         <div class="formula-step" id="formulaExpr">수식</div>
         <div class="formula-calc" id="formulaResult">계산 결과</div>
@@ -669,11 +670,12 @@
     <li><b>오프라인</b>: 웹 주소로 한 번 열면 앱이 기기에 저장되어(상단 📴 표시) 이후에는 인터넷 없이도 열립니다. 홈 화면에 추가해 두면 앱처럼 쓸 수 있고, 새 버전은 온라인일 때 열면 자동으로 받아집니다.</li>
     <li><b>미세 조준</b>: ◀ 1° / ‹ 0.1° 버튼 또는 키보드 ←/→ (Shift = 1°).</li>
     <li><b>두께 조준</b>: 정면·3/4·1/2·1/4·1/8 버튼으로 원하는 두께에 정확히 조준합니다.</li>
+    <li><b>반사각 표시</b>: 수구가 쿠션을 먼저 맞히는 샷(빈쿠션, 4구)과 [4구 공식 → 반사각 실험]에서 첫 쿠션의 입사각·튕긴 직후 각·구른 뒤 각을 쿠션과 이루는 각으로 보여 줍니다(📐 버튼으로 켜고 끔).</li>
     <li><b>🎯 감각 테스트</b>(직접 치기): 득점 가능한 배치에서 예상 궤적 없이 쳐 보고, 가장 가까운 정답과 조준·두께·세기·당점 차이를 확인합니다.</li>
     <li><b>📏 테이블</b>: 학습용(공 확대) · 대대 · 중대 실제 비율을 고릅니다. 실제 비율에서는 공이 작아지고, 중대는 같은 세기로 더 많은 테이블 길이를 굴러갑니다. 공식 배치는 학습용 기준이라 실제 비율에서는 득점 라인 찾기로 다시 맞춰 보세요.</li>
     <li><b>거리감</b>: 파워 옆에 쿠션 없이 굴렸을 때 거리, 상태 표시줄에 이번 샷의 수구 예상 이동 거리를 테이블 길이(장쿠션 길이)와 m로 보여 줍니다.</li>
     <li><b>📕 오답 노트</b>(퀴즈): 틀린 문제만 모아 다시 풉니다. 맞히면 노트에서 빠지고, 아래에 카테고리별 정답률이 나옵니다.</li>
-    <li><b>분리각 표시</b>: 첫 충돌 지점에 처음 진행선(흰 점선), 수구가 꺾여 나가는 방향(초록, 분리각), 적구가 출발하는 방향(빨강)과 각도를 그려 줍니다. 분리각은 충돌 뒤 회전이 풀려 구르기 시작할 때의 수구 방향 기준이라 밀어치기·끌어치기 차이도 반영됩니다. 두께·분리각 설명 상자는 공과 궤적을 피해 빈 곳에 놓이고(멀면 점선으로 연결), <b>📐 분리각</b> 버튼으로 각도 표시를 끌 수 있습니다.</li>
+    <li><b>분리각 표시</b>: 첫 충돌 지점에 처음 진행선(흰 점선), 수구가 꺾여 나가는 방향(초록, 분리각), 적구가 출발하는 방향(빨강)과 각도를 그려 줍니다. 분리각은 충돌 뒤 회전이 풀려 구르기 시작할 때의 수구 방향 기준이라 밀어치기·끌어치기 차이도 반영됩니다. 두께·분리각 설명 상자는 공과 궤적을 피해 빈 곳에 놓이고(멀면 점선으로 연결), <b>📐 각도 표시</b> 버튼으로 각도 표시를 끌 수 있습니다.</li>
     <li><b>🎯 득점 라인 찾기</b>: 공을 맞히는 두께(정면~1/16, 좌·우)와 빈쿠션 각도를 세기·좌우 당점·상하 당점 조합과 함께 탐색해, 경로별로 가장 안정적인(조금 빗나가도 들어가는) 조합을 후보로 보여 줍니다. 후보를 누르면 두께·세기·당점이 모두 그 값으로 바뀝니다. <b>🔒 세기·당점 고정</b>을 켜면 지금 세기·당점은 그대로 두고 조준만 찾습니다.</li>
     <li><b>🔢 시스템 보조</b>(3구): 수구 진행선으로 파이브앤하프 수구수·1쿠션수·예상 3쿠션을 자동 계산해 실제 시뮬레이션 결과와 비교해 줍니다. 레일 숫자는 샷 방향에 맞춰 자동으로 돌아갑니다.</li>
   </ul>
@@ -802,20 +804,20 @@
         const b = balls[i];
         if (isResting(b)) continue;
         integrateBall(b, dt);
-        let hit;
+        let hit, pv;
         if (b.x - BALL_R < 0) {
-          b.x = BALL_R; hit = cushionBounce(b, -1, 0);
-          if (hit > 0.05 && i === 0 && onEvent) onEvent('cushion', { wall: 'L', x: b.x, y: b.y });
+          b.x = BALL_R; pv = [b.vx, b.vy]; hit = cushionBounce(b, -1, 0);
+          if (hit > 0.05 && i === 0 && onEvent) onEvent('cushion', { wall: 'L', x: b.x, y: b.y, pvx: pv[0], pvy: pv[1], vx: b.vx, vy: b.vy, wx: b.wx, wy: b.wy });
         } else if (b.x + BALL_R > TABLE_W) {
-          b.x = TABLE_W - BALL_R; hit = cushionBounce(b, 1, 0);
-          if (hit > 0.05 && i === 0 && onEvent) onEvent('cushion', { wall: 'R', x: b.x, y: b.y });
+          b.x = TABLE_W - BALL_R; pv = [b.vx, b.vy]; hit = cushionBounce(b, 1, 0);
+          if (hit > 0.05 && i === 0 && onEvent) onEvent('cushion', { wall: 'R', x: b.x, y: b.y, pvx: pv[0], pvy: pv[1], vx: b.vx, vy: b.vy, wx: b.wx, wy: b.wy });
         }
         if (b.y - BALL_R < 0) {
-          b.y = BALL_R; hit = cushionBounce(b, 0, -1);
-          if (hit > 0.05 && i === 0 && onEvent) onEvent('cushion', { wall: 'T', x: b.x, y: b.y });
+          b.y = BALL_R; pv = [b.vx, b.vy]; hit = cushionBounce(b, 0, -1);
+          if (hit > 0.05 && i === 0 && onEvent) onEvent('cushion', { wall: 'T', x: b.x, y: b.y, pvx: pv[0], pvy: pv[1], vx: b.vx, vy: b.vy, wx: b.wx, wy: b.wy });
         } else if (b.y + BALL_R > TABLE_H) {
-          b.y = TABLE_H - BALL_R; hit = cushionBounce(b, 0, 1);
-          if (hit > 0.05 && i === 0 && onEvent) onEvent('cushion', { wall: 'B', x: b.x, y: b.y });
+          b.y = TABLE_H - BALL_R; pv = [b.vx, b.vy]; hit = cushionBounce(b, 0, 1);
+          if (hit > 0.05 && i === 0 && onEvent) onEvent('cushion', { wall: 'B', x: b.x, y: b.y, pvx: pv[0], pvy: pv[1], vx: b.vx, vy: b.vy, wx: b.wx, wy: b.wy });
         }
       }
       for (let i = 0; i < n; i++) {
@@ -986,7 +988,7 @@
       desc: '1적구가 상대 공에 가려 직접 맞히기 어려울 때 쿠션을 먼저 맞히는 기술입니다. 기본은 쿠션 너머에 비친 적구(대칭점)를 겨냥하는 것이지만, 실제로는 쿠션 반발 때문에 반사각이 조금 눕는(길어지는) 경향이 있어 대칭점보다 약간 짧게 겨냥합니다. 오른쪽 당점을 주면 쿠션에서 오른쪽으로, 왼쪽 당점은 왼쪽으로 더 벌어집니다. 좌우 당점을 바꿔 가며 쿠션 이후 궤적 변화를 확인해 보세요.',
       balls: [[180, 300, 'cue', '수구'], [610, 290, 'red', '적구1'], [700, 215, 'red', '적구2'], [400, 292, 'opp', '상대공(가림)']],
       aimDeg: -46, power: 55, tipX: 0, tipY: 1,
-      markers: [{ x: 458, y: 36, text: '1쿠션 겨냥점', color: '#fbbf24' }]
+      markers: []
     },
     '4_seri': {
       mode: '4ball',
@@ -1023,6 +1025,19 @@
       balls: [[260, 300, 'cue', '수구'], [470, 240, 'red', '적구1'], [715, 205, 'red', '적구2'], [600, 205, 'opp', '상대공(가림)']],
       aimDeg: 0, aimThickness: { target: 1, th: 0.5, side: 'L' }, aimDelta: -0.65, power: 45, tipX: 2, tipY: 1,
       markers: [{ x: 605, y: 40, text: '1쿠션 (장쿠션)', color: '#fbbf24' }, { x: 720, y: 115, text: '2쿠션 (단쿠션)', color: '#38bdf8' }]
+    },
+    '4_reflect': {
+      mode: '4ball',
+      shortName: '8. 반사각 실험',
+      title: '반사각 실험 (입사각 · 회전 · 구름)',
+      tag: '4구 핵심 #8',
+      chips: ['입사각 버튼으로 각도 바꾸기', '좌우 당점 비교', '파워 50%'],
+      expr: '튕긴 직후는 입사각 ≈ 반사각, 다시 구르면서 쿠션 쪽으로 눕고(길어짐) · 진행 회전은 더 눕게, 역회전은 서게',
+      desc: '수구가 위 장쿠션에 처음 닿는 지점에 입사각(흰색), 튕긴 직후 반사각(파랑), 다시 구르기 시작한 뒤의 각(초록)을 쿠션과 이루는 각으로 표시합니다. 아래 버튼으로 입사각과 좌우 당점을 바꿔 가며 비교해 보세요. 반발(0.75)은 쿠션 쪽 속도를 줄이고, 쿠션 마찰과 좌우 회전은 쿠션을 따라가는 속도를 바꾸며, 튕긴 뒤에는 남아 있던 구름 회전 때문에 진로가 쿠션 쪽으로 휩니다. 쿠션을 세게 누를수록(각이 크고 힘이 셀수록) 회전 효과가 커집니다.',
+      balls: [[150, 330, 'cue', '수구'], [45, 150, 'red', '적구1'], [45, 215, 'red', '적구2'], [420, 372, 'opp', '상대공']],
+      aimDeg: -45, power: 50, tipX: 0, tipY: 2,
+      tools: 'reflect',
+      markers: []
     },
     '3_five_half': {
       mode: '3ball',
@@ -1636,6 +1651,7 @@
     if (typeof f.aimDelta === 'number') state.aimAngle = norm(state.aimAngle + f.aimDelta * Math.PI / 180);
     finishSetup();
     updateFormulaCard(f);
+    renderPresetTools(f);
     setBanner('예상 궤적을 보고 [⚡ 치기]로 확인하세요. 당점·두께를 바꾸면 궤적이 즉시 다시 계산됩니다.');
   }
 
@@ -1649,6 +1665,27 @@
     state.savedRack = snapshot();
     syncControls();
     invalidatePreview();
+  }
+
+  function renderPresetTools(f) {
+    const box = $('presetTools');
+    box.innerHTML = '';
+    const on = f && f.tools === 'reflect' && state.mode === '4ball';
+    box.classList.toggle('hidden', !on);
+    if (!on) return;
+    const addBtn = (label, onClick, active) => {
+      const b = document.createElement('button');
+      b.className = 'mini-btn' + (active ? ' on' : '');
+      b.textContent = label;
+      b.onclick = () => { onClick(); renderPresetTools(f); };
+      box.appendChild(b);
+    };
+    const inc = Math.round(-deg(state.aimAngle));
+    const lab = document.createElement('span'); lab.className = 'hint'; lab.textContent = '입사각'; box.appendChild(lab);
+    [20, 30, 45, 60, 75].forEach(a => addBtn(`${a}°`, () => { state.aimAngle = norm(-a * Math.PI / 180); invalidatePreview(); }, inc === a));
+    const lab2 = document.createElement('span'); lab2.className = 'hint'; lab2.textContent = '좌우 당점'; box.appendChild(lab2);
+    [[-2, '역회전 2팁(왼쪽)'], [0, '무회전'], [2, '진행 회전 2팁(오른쪽)']].forEach(([tx, name]) =>
+      addBtn(name, () => { state.tipX = tx; syncControls(); }, state.tipX === tx));
   }
 
   function updateFormulaCard(f) {
@@ -1717,6 +1754,7 @@
     $('resetPresetBtn').classList.toggle('hidden', state.mode === 'play');
     $('newRackBtn').style.gridColumn = state.mode === 'play' ? 'span 2' : '';
     $('systemBox').classList.add('hidden');
+    $('presetTools').classList.add('hidden');
     document.querySelector('.grid-bottom').style.gridTemplateColumns = isQuiz ? '1fr' : '';
 
     if (isQuiz) {
@@ -1797,6 +1835,7 @@
     const sim = simulateShot(state.balls, state.aimAngle, state.power, state.tipX, state.tipY, rule, { record: true, maxFrames: 1500 });
     sim.thickness = computeThickness(sim);
     sim.system = rule === '3ball' ? fiveHalfCalc(sim) : null;
+    sim.reflect = computeReflect(sim);
     previewCache = sim;
     updatePreviewHud(sim);
     return sim;
@@ -1946,6 +1985,7 @@
     $('hudAim').textContent = `조준 ${deg(state.aimAngle).toFixed(1)}° · 두께 ${thicknessLabel(sim.thickness)}` +
       (sp ? (sp.stop ? ' · 수구 정지' : ` · 분리각 ${Math.round(sp.defl)}°`) : '');
     updateThickHighlight(sim);
+    if (state.mode === '4ball' && FORMULAS[state.sub] && FORMULAS[state.sub].tools) renderPresetTools(FORMULAS[state.sub]);
 
     const box = $('systemBox');
     if (rule === '3ball' && state.showSystem && sim.system) {
@@ -2151,19 +2191,14 @@
     return { w, h };
   }
 
-  // 공·궤적·각도 표시와 겹치지 않는 자리를 골라 두께/분리각 표시를 그림
-  function drawThicknessCallout() {
-    const t = thickCallout;
-    if (!t) return;
-    const showSep = state.showSep && t.sep;
-    const text = `두께 ${thicknessLabel(t)}` + (showSep ? '\n' + sepLabel(t.sep) : '');
+  // 공·궤적·각도 표시·다른 설명 상자와 겹치지 않는 자리를 골라 설명 상자를 그림
+  let placedBoxes = [];
+  function drawSmartCallout(text, ox, oy, colors, guide) {
     const { w, h } = measureCallout(text);
-    const ox = FRAME + t.ox, oy = FRAME + t.oy;
-
-    // 장애물: 공(원), 궤적 점, 분리각 호 영역
     const circles = state.balls.map(b => ({ x: FRAME + b.x, y: FRAME + b.y, r: BALL_R + 5, cost: 1000 }));
-    if (showSep) circles.push({ x: FRAME + t.gx, y: FRAME + t.gy, r: 72, cost: 400 });
+    if (guide) circles.push({ x: guide.x, y: guide.y, r: guide.r, cost: 400 });
     sepLabels.forEach(l => circles.push({ x: l.x, y: l.y, r: 14, cost: 400 }));
+    state.markers.forEach(m => circles.push({ x: FRAME + m.x, y: FRAME + m.y, r: 40, cost: 150 }));
     const pts = [];
     const addPath = path => {
       for (let i = 1; i < path.length; i++) {
@@ -2176,8 +2211,6 @@
       addPath(calloutSim.cuePath);
       calloutSim.objPaths.forEach(addPath);
     }
-    state.markers.forEach(m => circles.push({ x: FRAME + m.x, y: FRAME + m.y, r: 40, cost: 150 }));
-
     const cands = [];
     for (const dist of [BALL_R + 30 + h / 2, BALL_R + 70 + h / 2, BALL_R + 120 + h / 2, BALL_R + 180 + h / 2]) {
       for (let k = 0; k < 16; k++) {
@@ -2188,7 +2221,6 @@
     const inset = 10;
     cands.push({ x: FRAME + inset + w / 2, y: FRAME + inset + h / 2 }, { x: FRAME + TABLE_W - inset - w / 2, y: FRAME + inset + h / 2 },
       { x: FRAME + inset + w / 2, y: FRAME + TABLE_H - inset - h / 2 }, { x: FRAME + TABLE_W - inset - w / 2, y: FRAME + TABLE_H - inset - h / 2 });
-
     let best = null;
     cands.forEach(c => {
       const bx = Math.max(FRAME + 4, Math.min(FRAME + TABLE_W - w - 4, c.x - w / 2));
@@ -2198,12 +2230,15 @@
         const nx = Math.max(bx, Math.min(bx + w, o.x)), ny = Math.max(by, Math.min(by + h, o.y));
         if (Math.hypot(nx - o.x, ny - o.y) < o.r) cost += o.cost;
       });
+      placedBoxes.forEach(r => {
+        if (bx < r.x + r.w + 4 && bx + w + 4 > r.x && by < r.y + r.h + 4 && by + h + 4 > r.y) cost += 2000;
+      });
       pts.forEach(p => { if (p.x > bx - 3 && p.x < bx + w + 3 && p.y > by - 3 && p.y < by + h + 3) cost += 3; });
       cost += Math.hypot(bx + w / 2 - ox, by + h / 2 - oy) * 0.05;
       if (!best || cost < best.cost) best = { cost, bx, by };
     });
+    placedBoxes.push({ x: best.bx, y: best.by, w, h });
     const cx = best.bx + w / 2, cy = best.by + h / 2;
-    // 멀리 떨어지면 적구와 잇는 가는 선
     if (Math.hypot(cx - ox, cy - oy) > BALL_R + 40 + h / 2) {
       ctx.save();
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
@@ -2214,7 +2249,116 @@
       ctx.beginPath(); ctx.moveTo(ox + (ex - ox) / d * (BALL_R + 3), oy + (ey - oy) / d * (BALL_R + 3)); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.restore();
     }
-    drawCallout(text, cx, cy, '#fbbf24', ['#fbbf24', '#6ee7b7']);
+    drawCallout(text, cx, cy, colors[0], colors);
+  }
+
+  function drawThicknessCallout() {
+    const t = thickCallout;
+    if (!t) return;
+    const showSep = state.showSep && t.sep;
+    const text = `두께 ${thicknessLabel(t)}` + (showSep ? '\n' + sepLabel(t.sep) : '');
+    drawSmartCallout(text, FRAME + t.ox, FRAME + t.oy, ['#fbbf24', '#6ee7b7'],
+      showSep ? { x: FRAME + t.gx, y: FRAME + t.gy, r: 72 } : null);
+  }
+
+  // ===== 반사각 표시 (첫 쿠션) =====
+  let reflectCallout = null;
+  function railAngle(vx, vy, wall) {
+    const along = (wall === 'T' || wall === 'B') ? Math.abs(vx) : Math.abs(vy);
+    const across = (wall === 'T' || wall === 'B') ? Math.abs(vy) : Math.abs(vx);
+    return Math.atan2(across, along) * 180 / Math.PI;
+  }
+  function computeReflect(sim) {
+    const ev = sim.events.find(e => e.type === 'cushion');
+    if (!ev || typeof ev.pvx !== 'number') return null;
+    const fx = (5 * ev.vx + 2 * ev.wx) / 7, fy = (5 * ev.vy + 2 * ev.wy) / 7;
+    const first = sim.events[0] === ev;
+    return {
+      wall: ev.wall, x: ev.x, y: ev.y, first,
+      ux: ev.pvx, uy: ev.pvy, ox: ev.vx, oy: ev.vy, fx, fy,
+      inc: railAngle(ev.pvx, ev.pvy, ev.wall),
+      out: railAngle(ev.vx, ev.vy, ev.wall),
+      settled: Math.hypot(fx, fy) > 0.05 ? railAngle(fx, fy, ev.wall) : null
+    };
+  }
+  function reflectText(r) {
+    const s = r.settled === null ? '정지' : `${Math.round(r.settled)}°`;
+    let trend = '';
+    if (r.settled !== null) {
+      const d = r.settled - r.inc;
+      trend = d < -2 ? '반사각이 눕습니다(길어짐)' : (d > 2 ? '반사각이 섭니다(짧아짐)' : '거의 대칭');
+    }
+    return `입사 ${Math.round(r.inc)}° → 튕긴 직후 ${Math.round(r.out)}° → 구른 뒤 ${s}\n${sideTipText(state.tipX)} · ${topTipText(state.tipY)} · 파워 ${state.power}%${trend ? ' — ' + trend : ''}`;
+  }
+  function drawReflectGuide(r) {
+    if (!r) return;
+    const cx = FRAME + r.x, cy = FRAME + r.y;
+    const horiz = r.wall === 'T' || r.wall === 'B';
+    const rail = horiz ? [1, 0] : [0, 1];
+    const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+    const back = unit(-r.ux, -r.uy);
+    const out = unit(r.ox, r.oy);
+    const fin = r.settled === null ? null : unit(r.fx, r.fy);
+    ctx.save();
+    // 쿠션 기준선
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(cx - rail[0] * 120, cy - rail[1] * 120); ctx.lineTo(cx + rail[0] * 120, cy + rail[1] * 120); ctx.stroke();
+    ctx.setLineDash([]);
+    const ray = (d, len, color, width) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + d[0] * len, cy + d[1] * len); ctx.stroke();
+    };
+    const arcFromRail = (d, radius, color, label) => {
+      const rs = (d[0] * rail[0] + d[1] * rail[1]) >= 0 ? rail : [-rail[0], -rail[1]];
+      const a0 = Math.atan2(rs[1], rs[0]);
+      const a1 = Math.atan2(d[1], d[0]);
+      const dd = norm(a1 - a0);
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, radius, a0, a0 + dd, dd < 0); ctx.stroke();
+      // 숫자는 각 선의 끝에 붙여 서로 겹치지 않게 (겹치면 선을 따라 더 바깥으로)
+      const { w, h } = labelBox(label);
+      let t = tipLen[label[0]] + 8, lx, ly;
+      for (let k = 0; k < 12; k++) {
+        lx = cx + d[0] * (t + w / 2 * Math.abs(d[0])); ly = cy + d[1] * (t + h / 2 * Math.abs(d[1]));
+        lx = Math.max(FRAME + w / 2 + 2, Math.min(FRAME + TABLE_W - w / 2 - 2, lx));
+        ly = Math.max(FRAME + h / 2 + 2, Math.min(FRAME + TABLE_H - h / 2 - 2, ly));
+        if (!labelHits(lx, ly, w, h)) break;
+        t += 14;
+      }
+      sepLabels.push({ x: lx, y: ly, text: label, color, w, h });
+    };
+    const tipLen = { '입': 80, '직': 85, '구': 105 };
+    ray(back, 80, 'rgba(255,255,255,0.8)', 1.6);
+    ray(out, 85, '#38bdf8', 2);
+    if (fin) ray(fin, 105, '#34d399', 2.2);
+    arcFromRail(back, 30, '#ffffff', `입사 ${Math.round(r.inc)}°`);
+    arcFromRail(out, 44, '#38bdf8', `직후 ${Math.round(r.out)}°`);
+    if (fin) arcFromRail(fin, 62, '#34d399', `구른 뒤 ${Math.round(r.settled)}°`);
+    ctx.restore();
+    reflectCallout = r;
+  }
+  function drawReflectCallout() {
+    const r = reflectCallout;
+    if (!r) return;
+    drawSmartCallout(reflectText(r), FRAME + r.x, FRAME + r.y, ['#e2e8f0', '#94a3b8'], { x: FRAME + r.x, y: FRAME + r.y, r: 80 });
+  }
+
+  function labelBox(text) {
+    ctx.save(); ctx.font = font(10);
+    const w = ctx.measureText(text).width + 8, h = 4 + 10 * uiScale;
+    ctx.restore();
+    return { w, h };
+  }
+  function labelHits(lx, ly, w, h) {
+    const hitLabel = sepLabels.some(o => Math.abs(o.x - lx) < (o.w + w) / 2 + 2 && Math.abs(o.y - ly) < (o.h + h) / 2 + 2);
+    const hitBall = state.balls.some(b => {
+      const bx = FRAME + b.x, by = FRAME + b.y;
+      const nx = Math.max(lx - w / 2, Math.min(lx + w / 2, bx)), ny = Math.max(ly - h / 2, Math.min(ly + h / 2, by));
+      return Math.hypot(nx - bx, ny - by) < BALL_R + 3;
+    });
+    return hitLabel || hitBall;
   }
 
   // 분리각 각도 숫자: 공 위에 그려서 가려지지 않게 하고, 공과 겹치면 바깥으로 밀어냄
@@ -2270,7 +2414,9 @@
         if (!hitBall && !hitLabel && !hitTag) break;
         rr += 10;
       }
-      sepLabels.push({ x: lx, y: ly, text: label, color });
+      const bx0 = labelBox(label);
+      for (let k = 0; k < 6 && labelHits(lx, ly, bx0.w, bx0.h); k++) { rr += 10; lx = gx + Math.cos(mid) * rr; ly = gy + Math.sin(mid) * rr; }
+      sepLabels.push({ x: lx, y: ly, text: label, color, w: bx0.w, h: bx0.h });
     };
     arc([sep.nx, sep.ny], r1, '#f87171', `${Math.round(sep.objAng)}°`);
     if (!sep.stop) arc([sep.fx, sep.fy], r2, '#34d399', `${Math.round(sep.defl)}°`);
@@ -2280,6 +2426,9 @@
   function drawPreview(sim) {
     const rule = currentRule();
     calloutSim = sim;
+    const fp = FORMULAS[state.sub];
+    const reflectMode = state.mode === '4ball' && fp && fp.tools === 'reflect';
+    if (state.showSep && sim.reflect && (reflectMode || (sim.reflect.first && rule === '4ball'))) drawReflectGuide(sim.reflect);
     // 적구 진로
     sim.objPaths.forEach((path, k) => {
       if (path.length < 3) return;
@@ -2460,8 +2609,10 @@
     }
     drawTable(orient);
     thickCallout = null;
+    reflectCallout = null;
     calloutSim = null;
     sepLabels = [];
+    placedBoxes = [];
     drawTrail();
     if (sim) {
       if (state.showPreview && !hidden) {
@@ -2476,6 +2627,7 @@
     if (!state.isMoving && !isQuiz) {
       state.markers.forEach(m => drawCallout(m.text, FRAME + m.x, FRAME + m.y, m.color || '#38bdf8'));
       drawSepLabels();
+      drawReflectCallout();
       drawThicknessCallout();
     }
   }
