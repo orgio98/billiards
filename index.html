@@ -556,6 +556,7 @@
       <button class="mini-btn" id="tgAuto">⟲ 샷 후 자동 복귀</button>
       <button class="mini-btn" id="tgLock" title="켜면 득점 라인 찾기가 현재 세기·당점은 그대로 두고 조준만 찾습니다">🔒 세기·당점 고정</button>
       <button class="mini-btn" id="speedBtn" title="재생 속도">속도 ×1</button>
+      <button class="mini-btn on" id="tgSep" title="충돌 지점의 분리각 호와 각도 표시">📐 분리각</button>
       <button class="mini-btn" id="tableBtn" title="공과 테이블 크기 비율 · 세기 거리감">📏 테이블: 학습용</button>
     </div>
   </div>
@@ -672,7 +673,7 @@
     <li><b>📏 테이블</b>: 학습용(공 확대) · 대대 · 중대 실제 비율을 고릅니다. 실제 비율에서는 공이 작아지고, 중대는 같은 세기로 더 많은 테이블 길이를 굴러갑니다. 공식 배치는 학습용 기준이라 실제 비율에서는 득점 라인 찾기로 다시 맞춰 보세요.</li>
     <li><b>거리감</b>: 파워 옆에 쿠션 없이 굴렸을 때 거리, 상태 표시줄에 이번 샷의 수구 예상 이동 거리를 테이블 길이(장쿠션 길이)와 m로 보여 줍니다.</li>
     <li><b>📕 오답 노트</b>(퀴즈): 틀린 문제만 모아 다시 풉니다. 맞히면 노트에서 빠지고, 아래에 카테고리별 정답률이 나옵니다.</li>
-    <li><b>분리각 표시</b>: 첫 충돌 지점에 처음 진행선(흰 점선), 수구가 꺾여 나가는 방향(초록, 분리각), 적구가 출발하는 방향(빨강)과 각도를 그려 줍니다. 분리각은 충돌 뒤 회전이 풀려 구르기 시작할 때의 수구 방향 기준이라 밀어치기·끌어치기 차이도 반영됩니다.</li>
+    <li><b>분리각 표시</b>: 첫 충돌 지점에 처음 진행선(흰 점선), 수구가 꺾여 나가는 방향(초록, 분리각), 적구가 출발하는 방향(빨강)과 각도를 그려 줍니다. 분리각은 충돌 뒤 회전이 풀려 구르기 시작할 때의 수구 방향 기준이라 밀어치기·끌어치기 차이도 반영됩니다. 두께·분리각 설명 상자는 공과 궤적을 피해 빈 곳에 놓이고(멀면 점선으로 연결), <b>📐 분리각</b> 버튼으로 각도 표시를 끌 수 있습니다.</li>
     <li><b>🎯 득점 라인 찾기</b>: 공을 맞히는 두께(정면~1/16, 좌·우)와 빈쿠션 각도를 세기·좌우 당점·상하 당점 조합과 함께 탐색해, 경로별로 가장 안정적인(조금 빗나가도 들어가는) 조합을 후보로 보여 줍니다. 후보를 누르면 두께·세기·당점이 모두 그 값으로 바뀝니다. <b>🔒 세기·당점 고정</b>을 켜면 지금 세기·당점은 그대로 두고 조준만 찾습니다.</li>
     <li><b>🔢 시스템 보조</b>(3구): 수구 진행선으로 파이브앤하프 수구수·1쿠션수·예상 3쿠션을 자동 계산해 실제 시뮬레이션 결과와 비교해 줍니다. 레일 숫자는 샷 방향에 맞춰 자동으로 돌아갑니다.</li>
   </ul>
@@ -1431,6 +1432,7 @@
     showTrail: true,
     autoReset: false,
     lockSearch: false,
+    showSep: true,
     speed: 1,
     tableSize: 'learn',
     quizLog: {},
@@ -1453,7 +1455,7 @@
         stats: state.stats,
         quiz: { total: state.quiz.total, correct: state.quiz.correct },
         showPreview: state.showPreview, showSystem: state.showSystem, showTrail: state.showTrail,
-        autoReset: state.autoReset, lockSearch: state.lockSearch, speed: state.speed,
+        autoReset: state.autoReset, lockSearch: state.lockSearch, showSep: state.showSep, speed: state.speed,
         tableSize: state.tableSize, quizLog: state.quizLog, senseStats: state.sense.stats
       }));
     } catch (e) { /* 저장 불가 환경 */ }
@@ -1464,7 +1466,7 @@
       if (!d) return;
       if (d.stats) Object.assign(state.stats, d.stats);
       if (d.quiz) { state.quiz.total = d.quiz.total || 0; state.quiz.correct = d.quiz.correct || 0; }
-      ['showPreview', 'showSystem', 'showTrail', 'autoReset', 'lockSearch'].forEach(k => { if (typeof d[k] === 'boolean') state[k] = d[k]; });
+      ['showPreview', 'showSystem', 'showTrail', 'autoReset', 'lockSearch', 'showSep'].forEach(k => { if (typeof d[k] === 'boolean') state[k] = d[k]; });
       if ([0.25, 0.5, 1, 2].includes(d.speed)) state.speed = d.speed;
       if (d.tableSize && TABLE_SIZES[d.tableSize]) state.tableSize = d.tableSize;
       if (d.quizLog && typeof d.quizLog === 'object') state.quizLog = d.quizLog;
@@ -1757,6 +1759,7 @@
     $('tgTrail').classList.toggle('on', state.showTrail);
     $('tgAuto').classList.toggle('on', state.autoReset);
     $('tgLock').classList.toggle('on', state.lockSearch);
+    $('tgSep').classList.toggle('on', state.showSep);
     $('speedBtn').textContent = `속도 ×${state.speed}`;
     $('strikeBtn').disabled = state.isMoving || (isSenseActive() && !state.sense.ready);
     $('tableBtn').textContent = `📏 테이블: ${TABLE_SIZES[state.tableSize].name}`;
@@ -2135,31 +2138,120 @@
   }
 
   let thickCallout = null;
-  // 현재 조준의 두께를 맞히는 적구 옆에 표시 (조준·두께가 바뀌면 함께 바뀜)
+  let calloutSim = null;
+  let sepLabels = [];
+
+  function measureCallout(text) {
+    ctx.save();
+    ctx.font = font(11);
+    const lines = String(text).split('\n');
+    const lh = 4 + 11 * uiScale;
+    const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 12, h = 5 + lh * lines.length;
+    ctx.restore();
+    return { w, h };
+  }
+
+  // 공·궤적·각도 표시와 겹치지 않는 자리를 골라 두께/분리각 표시를 그림
   function drawThicknessCallout() {
     const t = thickCallout;
     if (!t) return;
-    const below = t.oy < TABLE_H - 80;
-    const y = FRAME + t.oy + (below ? 1 : -1) * (BALL_R + 18 + 14 * uiScale);
-    const text = `두께 ${thicknessLabel(t)}` + (t.sep ? '\n' + sepLabel(t.sep) : '');
-    drawCallout(text, FRAME + t.ox, y, '#fbbf24', ['#fbbf24', '#6ee7b7']);
+    const showSep = state.showSep && t.sep;
+    const text = `두께 ${thicknessLabel(t)}` + (showSep ? '\n' + sepLabel(t.sep) : '');
+    const { w, h } = measureCallout(text);
+    const ox = FRAME + t.ox, oy = FRAME + t.oy;
+
+    // 장애물: 공(원), 궤적 점, 분리각 호 영역
+    const circles = state.balls.map(b => ({ x: FRAME + b.x, y: FRAME + b.y, r: BALL_R + 5, cost: 1000 }));
+    if (showSep) circles.push({ x: FRAME + t.gx, y: FRAME + t.gy, r: 72, cost: 400 });
+    sepLabels.forEach(l => circles.push({ x: l.x, y: l.y, r: 14, cost: 400 }));
+    const pts = [];
+    const addPath = path => {
+      for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1], b = path[i];
+        const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 6));
+        for (let k = 0; k < n; k++) pts.push({ x: FRAME + a.x + (b.x - a.x) * k / n, y: FRAME + a.y + (b.y - a.y) * k / n });
+      }
+    };
+    if (calloutSim) {
+      addPath(calloutSim.cuePath);
+      calloutSim.objPaths.forEach(addPath);
+    }
+    state.markers.forEach(m => circles.push({ x: FRAME + m.x, y: FRAME + m.y, r: 40, cost: 150 }));
+
+    const cands = [];
+    for (const dist of [BALL_R + 30 + h / 2, BALL_R + 70 + h / 2, BALL_R + 120 + h / 2, BALL_R + 180 + h / 2]) {
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        cands.push({ x: ox + Math.cos(a) * (dist + w * 0.3 * Math.abs(Math.cos(a))), y: oy + Math.sin(a) * dist });
+      }
+    }
+    const inset = 10;
+    cands.push({ x: FRAME + inset + w / 2, y: FRAME + inset + h / 2 }, { x: FRAME + TABLE_W - inset - w / 2, y: FRAME + inset + h / 2 },
+      { x: FRAME + inset + w / 2, y: FRAME + TABLE_H - inset - h / 2 }, { x: FRAME + TABLE_W - inset - w / 2, y: FRAME + TABLE_H - inset - h / 2 });
+
+    let best = null;
+    cands.forEach(c => {
+      const bx = Math.max(FRAME + 4, Math.min(FRAME + TABLE_W - w - 4, c.x - w / 2));
+      const by = Math.max(FRAME + 4, Math.min(FRAME + TABLE_H - h - 4, c.y - h / 2));
+      let cost = 0;
+      circles.forEach(o => {
+        const nx = Math.max(bx, Math.min(bx + w, o.x)), ny = Math.max(by, Math.min(by + h, o.y));
+        if (Math.hypot(nx - o.x, ny - o.y) < o.r) cost += o.cost;
+      });
+      pts.forEach(p => { if (p.x > bx - 3 && p.x < bx + w + 3 && p.y > by - 3 && p.y < by + h + 3) cost += 3; });
+      cost += Math.hypot(bx + w / 2 - ox, by + h / 2 - oy) * 0.05;
+      if (!best || cost < best.cost) best = { cost, bx, by };
+    });
+    const cx = best.bx + w / 2, cy = best.by + h / 2;
+    // 멀리 떨어지면 적구와 잇는 가는 선
+    if (Math.hypot(cx - ox, cy - oy) > BALL_R + 40 + h / 2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      const ex = Math.max(best.bx, Math.min(best.bx + w, ox)), ey = Math.max(best.by, Math.min(best.by + h, oy));
+      const d = Math.hypot(ex - ox, ey - oy) || 1;
+      ctx.beginPath(); ctx.moveTo(ox + (ex - ox) / d * (BALL_R + 3), oy + (ey - oy) / d * (BALL_R + 3)); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.restore();
+    }
+    drawCallout(text, cx, cy, '#fbbf24', ['#fbbf24', '#6ee7b7']);
+  }
+
+  // 분리각 각도 숫자: 공 위에 그려서 가려지지 않게 하고, 공과 겹치면 바깥으로 밀어냄
+  function drawSepLabels() {
+    sepLabels.forEach(l => {
+      ctx.save();
+      ctx.font = font(10);
+      const w = ctx.measureText(l.text).width + 8, h = 4 + 10 * uiScale;
+      ctx.fillStyle = 'rgba(11, 17, 32, 0.85)';
+      roundRect(l.x - w / 2, l.y - h / 2, w, h, 4); ctx.fill();
+      ctx.fillStyle = l.color;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(l.text, l.x, l.y);
+      ctx.restore();
+    });
   }
 
   // 충돌 지점에서 처음 진행선 연장 · 수구 분리 방향 · 적구 진행 방향과 각도 호 표시
   function drawSeparationGuide(t) {
     const sep = t && t.sep;
-    if (!sep) return;
+    if (!sep || !state.showSep) return;
     const gx = FRAME + t.gx, gy = FRAME + t.gy;
-    const L = 95, r1 = 42, r2 = 60;
+    const L = 80, r1 = 34, r2 = 50;
     const ang = (x, y) => Math.atan2(y, x);
     const a0 = ang(sep.ux, sep.uy);
     ctx.save();
-    // 처음 진행 방향 연장선
     ctx.strokeStyle = 'rgba(255,255,255,0.55)';
     ctx.lineWidth = 1.3;
     ctx.setLineDash([3, 4]);
     ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + sep.ux * L, gy + sep.uy * L); ctx.stroke();
     ctx.setLineDash([]);
+    const balls = state.balls.map(b => ({ x: FRAME + b.x, y: FRAME + b.y }));
+    // 공 이름표 위치 (drawBall과 같은 계산)
+    const tags = state.balls.filter(b => b.label).map(b => ({
+      x: FRAME + b.x,
+      y: b.y < 30 ? FRAME + b.y + BALL_R + 7 + 4 * uiScale : FRAME + b.y - BALL_R - 5 - 5 * uiScale
+    }));
     const arc = (target, radius, color, label) => {
       const a1 = ang(target[0], target[1]);
       const d = norm(a1 - a0);
@@ -2167,14 +2259,18 @@
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + target[0] * L, gy + target[1] * L); ctx.stroke();
       ctx.beginPath(); ctx.arc(gx, gy, radius, a0, a0 + d, d < 0); ctx.stroke();
+      // 숫자 위치: 호 바깥, 공·다른 숫자와 겹치면 더 바깥으로
       const mid = a0 + d / 2;
-      ctx.font = font(10);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const lx = gx + Math.cos(mid) * (radius + 11 * uiScale), ly = gy + Math.sin(mid) * (radius + 11 * uiScale);
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
-      ctx.strokeText(label, lx, ly);
-      ctx.fillStyle = color;
-      ctx.fillText(label, lx, ly);
+      let rr = radius + 12 * uiScale, lx, ly;
+      for (let k = 0; k < 8; k++) {
+        lx = gx + Math.cos(mid) * rr; ly = gy + Math.sin(mid) * rr;
+        const hitBall = balls.some(b => Math.hypot(b.x - lx, b.y - ly) < BALL_R + 12);
+        const hitLabel = sepLabels.some(o => Math.hypot(o.x - lx, o.y - ly) < 22);
+        const hitTag = tags.some(o => Math.abs(o.x - lx) < 30 * uiScale && Math.abs(o.y - ly) < 13 * uiScale);
+        if (!hitBall && !hitLabel && !hitTag) break;
+        rr += 10;
+      }
+      sepLabels.push({ x: lx, y: ly, text: label, color });
     };
     arc([sep.nx, sep.ny], r1, '#f87171', `${Math.round(sep.objAng)}°`);
     if (!sep.stop) arc([sep.fx, sep.fy], r2, '#34d399', `${Math.round(sep.defl)}°`);
@@ -2183,6 +2279,7 @@
 
   function drawPreview(sim) {
     const rule = currentRule();
+    calloutSim = sim;
     // 적구 진로
     sim.objPaths.forEach((path, k) => {
       if (path.length < 3) return;
@@ -2363,6 +2460,8 @@
     }
     drawTable(orient);
     thickCallout = null;
+    calloutSim = null;
+    sepLabels = [];
     drawTrail();
     if (sim) {
       if (state.showPreview && !hidden) {
@@ -2376,6 +2475,7 @@
     state.balls.forEach(drawBall);
     if (!state.isMoving && !isQuiz) {
       state.markers.forEach(m => drawCallout(m.text, FRAME + m.x, FRAME + m.y, m.color || '#38bdf8'));
+      drawSepLabels();
       drawThicknessCallout();
     }
   }
@@ -2631,7 +2731,12 @@
     if (c.kind === 'direct') { state.thickTarget = c.target; state.thickSide = c.side; }
     syncControls();
     invalidatePreview();
-    if (i >= 0) setBanner(`후보 ${i + 1} 적용: ${c.thickText} · 파워 ${c.p}% · ${topTipText(c.ty)} · ${sideTipText(c.tx)} — ${c.route}`, 'win');
+    if (i >= 0) {
+      const ok = getPreview().score;
+      setBanner(ok
+        ? `후보 ${i + 1} 적용: ${c.thickText} · 파워 ${c.p}% · ${topTipText(c.ty)} · ${sideTipText(c.tx)} — ${c.route}`
+        : `후보 ${i + 1}은(는) 지금 배치에서는 들어가지 않습니다 (공 위치나 테이블 설정이 바뀜). 🎯 득점 라인 찾기를 다시 눌러 주세요.`, ok ? 'win' : 'lose');
+    }
   }
 
   function renderCandidates(status) {
@@ -2981,6 +3086,7 @@
   });
   const endDrag = () => {
     if (drag && drag.type === 'ball') {
+      state.searchToken++; // 진행 중인 득점 라인 탐색 취소 (배치가 바뀜)
       state.candidates = []; renderCandidates();
       state.savedRack = snapshot();
     }
@@ -3124,6 +3230,7 @@
   $('tgSystem').onclick = () => { state.showSystem = !state.showSystem; syncControls(); saveStore(); };
   $('tgTrail').onclick = () => { state.showTrail = !state.showTrail; syncControls(); saveStore(); };
   $('tgAuto').onclick = () => { state.autoReset = !state.autoReset; syncControls(); saveStore(); };
+  $('tgSep').onclick = () => { state.showSep = !state.showSep; syncControls(); saveStore(); };
   $('tgLock').onclick = () => { state.lockSearch = !state.lockSearch; syncControls(); saveStore(); };
   $('speedBtn').onclick = () => {
     const speeds = [1, 0.5, 0.25, 2];
@@ -3133,6 +3240,7 @@
   $('tableBtn').onclick = () => {
     const keys = Object.keys(TABLE_SIZES);
     state.tableSize = keys[(keys.indexOf(state.tableSize) + 1) % keys.length];
+    state.searchToken++;
     ensureTableSize();
     syncControls(); saveStore();
     state.candidates = []; renderCandidates();
