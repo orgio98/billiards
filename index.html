@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>당구 4구·3구 공식 마스터 &amp; 실전 퀴즈 23제</title>
+<title>당구 4구·3구 공식 마스터 &amp; 실전 퀴즈 30제</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -540,7 +540,7 @@
 
 <header>
   <div class="header-top">
-    <h1 style="display:flex;align-items:center;gap:8px;"><img src="icons/favicon-32.png" alt="" width="26" height="26" style="border-radius:6px;"><span id="appTitle">당구 4구·3구 공식 마스터 &amp; 실전 퀴즈 23제</span></h1>
+    <h1 style="display:flex;align-items:center;gap:8px;"><img src="icons/favicon-32.png" alt="" width="26" height="26" style="border-radius:6px;"><span id="appTitle">당구 4구·3구 공식 마스터 &amp; 실전 퀴즈 30제</span></h1>
     <div class="status-pills">
       <div class="badge score" id="hitScoreBadge">득점 0 / 시도 0</div>
       <div class="badge" id="quizScoreBadge">퀴즈 0 / 0</div>
@@ -727,7 +727,7 @@
     <li><b>📕 오답 노트</b>(퀴즈): 틀린 문제만 모아 다시 풉니다. 맞히면 노트에서 빠지고, 아래에 카테고리별 정답률이 나옵니다.</li>
     <li><b>분리각 표시</b>: 첫 충돌 지점에 처음 진행선(흰 점선), 수구가 꺾여 나가는 방향(초록, 분리각), 적구가 출발하는 방향(빨강)과 각도를 그려 줍니다. 분리각은 충돌 뒤 회전이 풀려 구르기 시작할 때의 수구 방향 기준이라 밀어치기·끌어치기 차이도 반영됩니다. 두께·분리각 설명 상자는 공과 궤적을 피해 빈 곳에 놓이고(멀면 점선으로 연결), <b>📐 각도 표시</b> 버튼으로 각도 표시를 끌 수 있습니다.</li>
     <li><b>🎯 득점 라인 찾기</b>: 공을 맞히는 두께(정면~1/16, 좌·우)와 빈쿠션 각도를 세기·좌우 당점·상하 당점 조합과 함께 탐색해, 경로별로 가장 안정적인(조금 빗나가도 들어가는) 조합을 후보로 보여 줍니다. 후보를 누르면 두께·세기·당점이 모두 그 값으로 바뀝니다. <b>🔒 세기·당점 고정</b>을 켜면 지금 세기·당점은 그대로 두고 조준만 찾습니다.</li>
-    <li><b>🔢 시스템 보조</b>(3구): 수구 진행선으로 파이브앤하프 수구수·1쿠션수·예상 3쿠션을 자동 계산해 실제 시뮬레이션 결과와 비교해 줍니다. 레일 숫자는 샷 방향에 맞춰 자동으로 돌아갑니다.</li>
+    <li><b>🔢 시스템 보조</b>(3구): 수구 진행선으로 파이브앤하프 수구수·1쿠션수·예상 3쿠션을 자동 계산해 실제 시뮬레이션 결과와 비교해 줍니다. 레일 숫자는 샷 방향에 맞춰 자동으로 돌아갑니다. 단쿠션 → 장쿠션 → 단쿠션으로 도는 긴 앞돌리기는 롱볼시스템(트랙 라인·기울기·목표 도착·필요 두께)으로 계산합니다.</li>
   </ul>
   <h3>득점 규칙</h3>
   <ul>
@@ -1880,7 +1880,66 @@
      "power": 84,
      "tipX": -2,
      "tipY": 1
-    }
+    },
+{
+ "id": "lb_basic",
+ "name": "롱볼 기본 (트랙 2 · 도착 6)",
+ "desc": "하프스윙 님 글의 롱볼시스템 기준 배치입니다. 수구는 1적구 뒤쪽 멀리(테이블 길이 방향)에 있고, 단쿠션 → 장쿠션 → 반대편 단쿠션으로 길게 돌립니다. <b>롱볼 숫자 = 트랙 라인 2 + 3쿠션 도착 6 + 기울기 0 = 8</b> → 계산상 무회전 절반 두께(8/16). 하지만 절반 두께의 Outside Angle Shot은 회전이 약 +3 붙고, 수구가 먼 거리를 굴러오며 분리각이 약 −2 줄어 실제로는 7 근처로 갑니다. 그래서 보정 +1만큼 <b>절반보다 아주 조금 얇게(≈7/16)</b> 칩니다. 이 앱의 시뮬레이션은 긴 거리 분리각을 실제보다 덜 줄여서 약 5/16(≈1/3) 두께에서 같은 길이 나옵니다. 🔢 시스템 보조 칸과 보라색 트랙 라인을 함께 보세요.",
+ "balls": [
+  [
+   583,
+   149,
+   "cue",
+   "수구"
+  ],
+  [
+   185,
+   139,
+   "yellow",
+   "1적구"
+  ],
+  [
+   696,
+   33,
+   "red",
+   "2적구"
+  ]
+ ],
+ "aimDeg": 178.91,
+ "power": 85,
+ "tipX": 0,
+ "tipY": 1
+},
+{
+ "id": "lb_sewo",
+ "name": "세워치기 (트랙 2.5 · 기울기 2.5)",
+ "desc": "3쿠션 구간이 좁은 단장단 앞돌리기(세워치기)도 롱볼로 계산할 수 있습니다. <b>트랙 2.5 + 기울기 2.5 + 도착 1 = 6</b> → 기준은 무회전 6/16(=3/8, 절반보다 얇게). 보정은 절반 이하 두께의 회전 증가 +2, 수구가 1적구에서 가장 먼 1/4 영역에 있어 분리각 감소 −3 → 합계 −1이므로 1만큼 보탭니다. 글에서는 3/8 두께에 바깥 회전을 롱볼 숫자 1만큼(글의 표현으로 '1/16 팁') 더 줍니다. 두께로 보태면 <b>7/16 정도</b>입니다. 이 앱에서는 약 6/16 두께에서 득점됩니다.",
+ "balls": [
+  [
+   621,
+   247,
+   "cue",
+   "수구"
+  ],
+  [
+   135,
+   92,
+   "yellow",
+   "1적구"
+  ],
+  [
+   749,
+   301,
+   "red",
+   "2적구"
+  ]
+ ],
+ "aimDeg": 195.9,
+ "power": 85,
+ "tipX": 0,
+ "tipY": 1
+}
+   
    ],
    "3_side": [
     {
@@ -2009,7 +2068,55 @@
 
   // ===== 공식별 자세한 설명 =====
   const BLOG_URL = 'https://blog.naver.com/artofgolf/221311485042';
+  const BLOG_HOME = 'https://blog.naver.com/artofgolf';
   const DETAILS = {
+    '3_omawashi': `
+      <p class="src">아래 롱볼시스템 내용은 하프스윙 님의 블로그 글 <a href="${BLOG_HOME}" target="_blank" rel="noopener">「3쿠션의 내공 :: 단장단 길게 치는 앞돌리기 - 롱볼시스템 초식 및 응용」</a>을 요약·정리한 것입니다.</p>
+      <h4>1. 어떤 공에 쓰나</h4>
+      <ul>
+        <li>1적구와 맞은 쪽의 <b>반대편으로 회전</b>을 주고 돌리는 샷을 Outside Angle Shot이라고 합니다. 옆돌리기와 앞돌리기가 여기에 속합니다.</li>
+        <li>정통 앞돌리기(오오마와시, Around the Table)는 <b>단쿠션 → 장쿠션 → 단쿠션</b>으로 도는 공입니다. 단쿠션 → 장쿠션 → 장쿠션으로 도는 공은 비슷해 보여도 다른 초식입니다.</li>
+        <li>롱볼시스템은 이 <b>단장단 긴 앞돌리기</b>와, 3쿠션 구간이 좁은 <b>세워치기</b>를 감이 아니라 계산으로 치기 위한 시스템입니다. 키스 걱정이 적고 응용 범위가 넓습니다.</li>
+      </ul>
+      <h4>2. 볼 시스템에서 롱볼 시스템으로</h4>
+      <ul>
+        <li><b>볼 시스템</b>(옆돌리기): 반대편 장쿠션 절반 지점을 무회전으로 치면 수구가 코너로 가고, 회전 1팁마다 반 포인트씩 위로 올라갑니다.</li>
+        <li>롱볼 시스템은 이 관계를 테이블 길이 방향으로 늘린 것입니다. 단쿠션에서 반대편 단쿠션 절반을 무회전으로 치면 코너로 가고, 회전을 주면 팁마다 단쿠션을 따라 올라갑니다.</li>
+        <li>길이 방향으로 늘리면 같은 차이가 더 크게 벌어져 계산이 어려워지므로, 파이브앤하프2(길게 치는 파이브앤하프)처럼 <b>숫자 체계를 두 배</b>로 씁니다.</li>
+      </ul>
+      <h4>3. 롱볼 숫자 = 트랙 라인 + 도착 포인트 + 기울기</h4>
+      <ul>
+        <li><b>트랙 라인</b>: 1적구를 지나는 기준선입니다. 첫 단쿠션에서 2쿠션(장쿠션) 쪽 코너부터 t포인트, 반대편 단쿠션에서 2t포인트를 잇는 선이 트랙 t입니다. 1적구가 두 트랙 사이에 있으면 0.5 단위로 어림합니다. (앱에서는 보라색 점선)</li>
+        <li><b>도착 포인트</b>: 3쿠션 단쿠션에서 2쿠션 쪽 코너가 0이고 <b>반 포인트마다 1</b>씩 커집니다(단쿠션 반대쪽 끝이 8, 4쿠션 장쿠션으로 넘어가면 10, 12 …).</li>
+        <li><b>기울기</b>: 수구 중심 → 1적구 중심 선이 테이블 길이(한쪽 단쿠션에서 반대편 단쿠션까지)를 가는 동안 옆으로 몇 포인트 움직이는지입니다. 트랙 라인과 엇갈려 기울면 +, 같은 쪽으로 기울면 −로 봅니다.</li>
+        <li>이 숫자를 <b>두께 + 회전</b>으로 맞춥니다. 숫자 체계를 두 배로 늘렸으므로 두께는 <b>16등분의 분자</b>(절반 = 8/16 → 8), 회전은 <b>팁 수 × 2</b>입니다. 예: 3/8 두께(6) + 바깥 회전 1팁(2) = 8.</li>
+      </ul>
+      <h4>4. 보정 두 가지</h4>
+      <ul>
+        <li><b>회전 증가(+)</b>: Outside Angle Shot은 1적구와 맞는 순간 수구 회전이 더 붙습니다. 절반 두께면 약 +3(1.5팁 × 2), 절반보다 얇으면 +2, 아주 얇으면 +1 정도입니다.</li>
+        <li><b>분리각 감소(−)</b>: 부드러운 스트로크로 멀리서 굴러온 수구는 전진력이 붙어, 절반 두께에서도 이론상 45°가 아니라 30° 가깝게 갈라집니다. 수구가 1적구와 가까운 쪽 절반에 있으면 −1, 그다음 1/4 영역이면 −2, 가장 먼 1/4 영역이면 −3. 1적구가 첫 단쿠션에서 1포인트 안쪽이면 분리각이 줄기 전에 쿠션에 닿으므로 반영하지 않습니다(0).</li>
+        <li>두 보정을 더한 값만큼 실제 숫자가 달라지므로, 겨냥은 그만큼 반대로 조정합니다. 합이 +1이면 두께를 1/16 얇게, −1이면 1/16 두껍게(또는 바깥 회전 반 팁).</li>
+      </ul>
+      <h4>5. 3–4쿠션 기준선</h4>
+      <ul>
+        <li>멀리 있는 2적구를 노릴 때 3쿠션 → 4쿠션 기준선은 회전이 달라도 거의 같게 형성됩니다(두께·당점·속도 조합상 그렇게 될 수밖에 없다고 봅니다). 대략 3쿠션 6 → 4쿠션 1.3포인트, 4 → 3, 2 → 5, 1 → 7, 1/2 → 코너 근처입니다(3쿠션 단쿠션 쪽에서 센 장쿠션 포인트).</li>
+        <li>먼저 2적구를 지나는 기준선을 찾아 <b>도착 포인트</b>를 정하고, 그다음 롱볼 숫자를 계산합니다. (앱에서는 초록 점선)</li>
+      </ul>
+      <h4>6. 계산 예</h4>
+      <ul>
+        <li><b>기본 배치</b>: 트랙 2 + 도착 6 + 기울기 0 = 8 → 무회전 절반. 실제로는 회전 증가 +3, 분리각 감소 −2로 7쯤에 떨어지므로 절반보다 아주 조금 얇게 칩니다. (상황별 예시 [롱볼 기본])</li>
+        <li><b>기울기가 큰 배치</b>: 트랙 1.5+(약 1.7) + 도착 3 + 기울기 3 ≈ 7.5 → 무회전 절반 근처. 보정 +3 −2 = +1이므로 8보다 살짝 얇게.</li>
+        <li><b>세워치기</b>: 트랙 2.5 + 기울기 2.5 + 도착 1 = 6 → 6/16(3/8). 보정 +2 −3 = −1이므로 바깥 회전을 롱볼 숫자 1만큼 더 줍니다. (상황별 예시 [세워치기])</li>
+        <li><b>난구</b>: 트랙 1.5 + 기울기 −0.5 + 도착 2 = 3 → 3/16, 1/4보다 얇은 두께입니다. 큐대 하나가 넘는 거리에서 이 두께는 고수에게도 어렵습니다. 1적구가 단쿠션 1포인트 안이라 분리각 보정은 없고, 회전 증가 +1만큼 역회전을 롱볼 숫자 1만큼(글의 표현으로 '−1/16 팁') 줘서 상쇄합니다.</li>
+      </ul>
+      <h4>7. 연습 요령과 이 앱에서 보기</h4>
+      <ul>
+        <li>롱볼은 볼 시스템보다 예민합니다(공이 상대적으로 작아지고 이동 거리가 길어 전진력이 더 작용). 같은 두께·같은 속도의 <b>정확한 스트로크</b>를 먼저 만드세요. 좌우 어느 쪽으로 쳐도 같은 길이 나와야 하고, 안 되면 방향별 보정을 따로 둡니다.</li>
+        <li>설계보다 길게 보내야 하면 속도를 줄이거나 밀어치기 계열로 분리각을 더 줄이는 방법도 있지만, 감각의 영역이므로 기준 스트로크부터 익힙니다.</li>
+        <li><b>🔢 시스템 보조</b>를 켜면, 첫 쿠션이 단쿠션이고 2쿠션이 장쿠션인 앞돌리기에서 트랙·기울기·목표 도착·필요 숫자·보정을 자동으로 계산하고 시뮬레이션 도착점과 비교해 줍니다.</li>
+        <li>주의: 이 앱의 공 물리는 긴 거리에서 분리각이 줄어드는 효과를 실제보다 적게 반영합니다. 그래서 같은 길을 만들려면 앱에서 2~3/16 정도 더 얇게 쳐야 하는 경우가 많습니다. 실제 테이블에서는 롱볼 숫자를 기준으로 연습하세요.</li>
+      </ul>
+    `,
     '3_five_half': `
       <p class="src">아래 내용은 하프스윙 님의 블로그 글 <a href="${BLOG_URL}" target="_blank" rel="noopener">「파이브 앤 하프 (Five&amp;Half) 시스템의 이해」</a>를 요약·정리한 것입니다.</p>
       <h4>1. 이름과 기본형</h4>
@@ -2128,10 +2235,12 @@
     ],
     '3_omawashi': [
       '1적구 안쪽을 맞혀 수구가 1적구 앞을 지나가게 합니다. 회전은 수구가 도는 방향(진행 회전)으로.',
-      '두께가 얇을수록 길어지고(오버), 두꺼울수록 짧아집니다.',
       '세게 칠수록 쿠션에서 각이 눕는 경향이 있어 길어집니다. 힘을 일정하게 유지하세요.',
       '1적구가 쿠션에 가까우면 두께 오차가 크게 작용하므로 겨냥점을 정확히 잡습니다.',
-      '<b>3쿠션 예측</b>: 1적구를 맞은 뒤 장쿠션부터 맞는 길이면 수구 진행선으로 파이브앤하프를 적용할 수 있습니다(🔢 시스템 보조). 단쿠션을 먼저 맞는 길(이 기본 배치)은 계산식보다 두께·회전·힘별 도착점을 기억해 익힙니다.'
+      '<b>3쿠션 예측</b>: 1적구를 맞은 뒤 장쿠션부터 맞는 길이면 수구 진행선으로 파이브앤하프를 적용할 수 있습니다(🔢 시스템 보조).',
+      '<b>단장단(단쿠션→장쿠션→단쿠션) 긴 앞돌리기·세워치기</b>는 롱볼시스템으로 계산합니다: 트랙 라인 + 3쿠션 도착 + 기울기 = 두께(16분의 n) + 바깥 회전 팁×2. 수구가 1적구 뒤쪽 멀리(테이블 길이 방향)에 있으면 🔢 시스템 보조가 자동 계산합니다. 자세한 원리는 📖 자세히 보기.',
+      '롱볼 보정: 절반 두께는 회전이 약 +3 붙고(얇으면 +1~2), 멀리서 굴러온 수구는 분리각이 줄어 −1~−3(1적구가 첫 단쿠션 1포인트 안이면 0). 합한 만큼 두께를 반대로 조정합니다.',
+      '두께와 3쿠션 위치의 관계는 배치에 따라 다릅니다. 이 기본 배치처럼 수구가 옆에서 비스듬히 들어가면 얇을수록 길어지고, 롱볼처럼 테이블 길이 방향으로 멀리서 치면 두꺼울수록(숫자가 클수록) 3쿠션이 2쿠션 쪽 코너에서 멀어집니다.'
     ],
     '3_side': [
       '1적구를 옆으로 비껴 맞히고 수구를 장쿠션 → 단쿠션 → 장쿠션으로 돌립니다.',
@@ -2146,7 +2255,8 @@
     '3_ball_sys': [
       '두께를 1/2로 고정하고 회전 팁 수만 바꿔 3쿠션 위치를 조절합니다. 두께와 회전을 동시에 바꾸면 기준이 무너집니다.',
       '팁마다 3쿠션이 어디로 가는지 직접 기록해 두면 나만의 기준표가 됩니다. 상황별 예시의 1팁·3팁 배치를 비교해 보세요.',
-      '상단 2팁으로 구름을 안정시키고, 힘은 일정한 중강타.'
+      '상단 2팁으로 구름을 안정시키고, 힘은 일정한 중강타.',
+      '하프스윙 님이 정리한 볼 시스템 기준: 반대편 장쿠션 절반 지점을 무회전으로 치면 수구는 코너로 가고, 회전 1팁마다 반 포인트씩 위로 도착합니다(예: 2번 트랙에서 3팁 → 3번 지점). 이 관계를 테이블 길이 방향으로 늘린 것이 앞돌리기의 롱볼시스템입니다(앞돌리기 카드의 📖 자세히 보기).'
     ],
     '3_bank_cross': [
       '1적구 바깥쪽을 얇게(1/4 이하) 빗겨 키스를 피하고, 최대 회전(3팁)으로 길게 돌립니다.',
@@ -2348,9 +2458,39 @@
         expr: '앞돌리기에서 1적구를 의도보다 너무 얇게 맞히면 궤적은?',
         desc: '얇게 맞을수록 수구의 진행 속도가 덜 줄어듭니다.',
         answer: '궤적이 길어짐 (오버)', options: ['궤적이 길어짐 (오버)', '궤적이 짧아짐 (쇼트)', '1쿠션에서 바로 정지', '역방향으로 후진'],
-        explain: '앞돌리기는 얇게 맞을수록 길어지고(오버), 두껍게 맞을수록 짧아집니다.',
+        explain: '이 배치처럼 수구가 1적구 옆에서 비스듬히 들어가는 앞돌리기는 얇게 맞을수록 길어지고(오버), 두껍게 맞을수록 짧아집니다. 단, 롱볼시스템처럼 테이블 길이 방향으로 멀리서 치는 단장단 앞돌리기는 반대로 두꺼울수록(롱볼 숫자가 클수록) 3쿠션이 2쿠션 쪽 코너에서 멀어집니다.',
         balls: [[230, 140, 'cue', '수구'], [170, 250, 'yellow', '1적구'], [660, 130, 'red', '2적구']],
         lines: [[230, 140, 178, 228, '#ffffff'], [178, 228, 0, 300, '#38bdf8'], [0, 300, 450, 400, '#10b981']]
+      },
+      {
+        id: 'lb1', cat: '앞돌리기', rule: '3ball',
+        title: '[롱볼 시스템] 롱볼 숫자 계산',
+        expr: '단장단 긴 앞돌리기에서 트랙 라인 2, 3쿠션 도착 6, 기울기 0이면 맞춰야 할 롱볼 숫자와 기준 두께는?',
+        desc: '롱볼 숫자 = 트랙 라인 + 도착 포인트 + 기울기 = 두께(16분의 n) + 바깥 회전 팁×2',
+        answer: '8 → 무회전 절반 두께(8/16)', options: ['8 → 무회전 절반 두께(8/16)', '4 → 무회전 1/4 두께', '12 → 무회전 3/4 두께', '6 → 무회전 3/8 두께'],
+        explain: '2 + 6 + 0 = 8이고, 두께는 16등분 분자로 읽으므로 8/16 = 절반입니다. 실제로는 회전 증가(+3)와 분리각 감소(−2) 때문에 절반보다 아주 조금 얇게 칩니다.',
+        balls: [[583, 149, 'cue', '수구'], [185, 139, 'yellow', '1적구'], [696, 33, 'red', '2적구']],
+        lines: [[583, 149, 204, 156, '#ffffff'], [204, 156, 13, 303, '#38bdf8'], [13, 303, 132, 387, '#38bdf8'], [132, 387, 787, 68, '#38bdf8'], [787, 68, 719, 20, '#10b981']]
+      },
+      {
+        id: 'lb2', cat: '앞돌리기', rule: '3ball',
+        title: '[롱볼 시스템] 두께·회전 환산',
+        expr: '롱볼 시스템에서 3/8 두께에 바깥 회전 1팁을 주면 롱볼 숫자는?',
+        desc: '숫자 체계를 두 배로 쓰므로 두께는 16등분의 분자, 회전은 팁 수 × 2입니다.',
+        answer: '8', options: ['8', '7', '4', '10'],
+        explain: '3/8 = 6/16 → 6, 바깥 회전 1팁 × 2 = 2. 합해서 8입니다. 같은 8은 무회전 절반 두께(8/16)로도 만들 수 있습니다.',
+        balls: [[583, 149, 'cue', '수구'], [185, 139, 'yellow', '1적구'], [696, 33, 'red', '2적구']],
+        lines: [[583, 149, 204, 156, '#ffffff']]
+      },
+      {
+        id: 'lb3', cat: '앞돌리기', rule: '3ball',
+        title: '[롱볼 시스템] 보정 합계',
+        expr: '절반 두께로 치는데 수구가 1적구에서 가장 먼 1/4 영역(반대편 단쿠션 쪽)에 있다면 계산한 롱볼 숫자에 비해 실제 숫자는?',
+        desc: 'Outside Angle Shot의 회전 증가(+)와, 먼 거리를 굴러온 수구의 분리각 감소(−)를 함께 봅니다.',
+        answer: '거의 같음 (회전 +3, 분리각 −3)', options: ['거의 같음 (회전 +3, 분리각 −3)', '3 커짐 (회전 +3만 반영)', '3 작아짐 (분리각 −3만 반영)', '6 커짐'],
+        explain: '절반 두께의 회전 증가는 약 +3, 가장 먼 1/4 영역에서 오는 수구의 분리각 감소는 약 −3이라 서로 상쇄됩니다. 1적구가 첫 단쿠션에서 1포인트 안쪽이면 분리각 감소는 반영하지 않습니다.',
+        balls: [[621, 247, 'cue', '수구'], [135, 92, 'yellow', '1적구'], [749, 301, 'red', '2적구']],
+        lines: [[621, 247, 150, 113, '#ffffff'], [150, 113, 13, 185, '#38bdf8'], [13, 185, 538, 387, '#38bdf8'], [538, 387, 787, 328, '#38bdf8'], [787, 328, 770, 316, '#10b981']]
       },
       {
         id: 'ur1', cat: '뒤돌리기', rule: '3ball',
@@ -3004,6 +3144,7 @@
     const sim = simulateShot(state.balls, state.aimAngle, state.power, state.tipX, state.tipY, rule, { record: true, maxFrames: 1500 });
     sim.thickness = computeThickness(sim);
     sim.system = rule === '3ball' ? fiveHalfCalc(sim) : null;
+    sim.longBall = (rule === '3ball' && sim.thickness) ? longBallCalc(sim, state.balls, state.tipX, sim.thickness.th) : null;
     sim.reflect = computeReflect(sim);
     previewCache = sim;
     updatePreviewHud(sim);
@@ -3122,6 +3263,111 @@
     return res;
   }
 
+  // ===== 롱볼 시스템 자동 계산 (단장단 앞돌리기) =====
+  // 표준 좌표: 첫 단쿠션 = 왼쪽(x=0), 2쿠션 장쿠션 = 아래(y=H), 3쿠션 = 오른쪽 단쿠션(x=W)
+  // 트랙 라인 t: 첫 단쿠션의 (2쿠션 쪽 코너에서) t포인트, 반대편 단쿠션의 2t포인트를 잇는 선 (모두 (−W, H)를 지남)
+  // 도착점 a: 3쿠션 단쿠션에서 2쿠션 쪽 코너가 0, 반 포인트마다 1 (코너 반대편 끝이 8)
+  // 기울기 s: 수구 진행선이 테이블 길이(8포인트)를 가는 동안 옆으로 움직이는 포인트 수(트랙과 엇갈리면 +)
+  const LB_BASE = [[0, 8.6], [0.5, 7.8], [1, 6.9], [2, 5.0], [4, 3.15], [6, 1.35], [7.5, 0]]; // 3쿠션 a → 4쿠션(장쿠션) 위치(3쿠션 단쿠션에서 포인트)
+  function lbBaseH(a) {
+    for (let i = 1; i < LB_BASE.length; i++) {
+      const [a0, h0] = LB_BASE[i - 1], [a1, h1] = LB_BASE[i];
+      if (a <= a1) return h0 + (h1 - h0) * (a - a0) / (a1 - a0);
+    }
+    return 0;
+  }
+  function lbSpinInc(th) { return th >= 0.45 ? 3 : th >= 0.3 ? 2 : 1; }
+  function lbFrac16(n) {
+    const v = Math.max(0, Math.min(16, Math.round(n)));
+    const names = { 0: '0', 2: '1/8', 4: '1/4', 6: '3/8', 8: '1/2', 10: '5/8', 12: '3/4', 14: '7/8', 16: '정면' };
+    return `${v}/16${names[v] && v % 2 === 0 && v > 0 && v < 16 ? ' (' + names[v] + ')' : ''}`;
+  }
+  function longBallCalc(sim, balls, tipX, th) {
+    const fc = sim.firstContact;
+    if (!fc || !sim.events.length || sim.events[0].type !== 'ball') return null;
+    const cs = sim.events.filter(e => e.type === 'cushion');
+    if (cs.length < 2) return null;
+    const w1 = cs[0].wall, w2 = cs[1].wall;
+    if (!((w1 === 'L' || w1 === 'R') && (w2 === 'T' || w2 === 'B'))) return null;
+    const W = TABLE_W, H = TABLE_H;
+    const flipX = w1 === 'R', flipY = w2 === 'T';
+    const X = x => flipX ? W - x : x, Y = y => flipY ? H - y : y;
+    const inv = (x, y) => ({ x: flipX ? W - x : x, y: flipY ? H - y : y });
+    const cue = balls[0];
+    const O = { x: X(fc.ox), y: Y(fc.oy) };
+    const C0 = { x: X(cue.x), y: Y(cue.y) };
+    const G = { x: X(fc.x), y: Y(fc.y) };
+    const dx = O.x - C0.x, dy = O.y - C0.y; // 기울기는 수구 중심 → 1적구 중심 선
+    const res = { ok: false, flipX, flipY };
+    if (dx > -30 || Math.abs(dy / dx) > 0.9) {
+      res.reason = '수구가 첫 단쿠션 방향(테이블 길이 방향)으로 가지 않는 배치라 롱볼 기울기를 읽기 어렵습니다. 수구를 1적구 뒤쪽 멀리(테이블 길이 방향)에 두면 계산됩니다.';
+      return res;
+    }
+    const t = (H - O.y) / 100 * W / (O.x + W);
+    const s = 8 * dy / dx;
+    const outSign = flipX === flipY ? -1 : 1;
+    const tips = outSign * tipX;
+    const Ncur = 16 * th + 2 * tips;
+    const inc = lbSpinInc(th);
+    const sepC = O.x < 100 ? 0 : (C0.x < 400 ? -1 : C0.x < 600 ? -2 : -3);
+    const aPred = Ncur + inc + sepC - t - s;
+    Object.assign(res, { ok: true, t, s, tips, th, Ncur, inc, sepC, aPred, objNearRail: O.x < 100 });
+    // 트랙 라인 (그리기용)
+    res.trackA = inv(0, H - 100 * t);
+    res.trackB = inv(W, H - 200 * t);
+    const aPt = a => a <= 8 ? inv(W, H - 50 * a) : inv(W - 50 * (a - 8), 0);
+    if (aPred > -1 && aPred < 12) res.predPt = aPt(Math.max(0, aPred));
+    // 시뮬레이션 3쿠션
+    if (cs[2]) {
+      if (cs[2].wall === (flipX ? 'L' : 'R')) res.aSim = (H - Y(cs[2].y)) / 50;
+      else if (cs[2].wall === (flipY ? 'B' : 'T')) res.aSim = 8 + (W - X(cs[2].x)) / 50;
+      res.simWall = cs[2].wall;
+    }
+    // 2적구 → 3-4쿠션 기준선으로 목표 도착점
+    const other = balls[fc.idx === 1 ? 2 : 1];
+    if (other) {
+      const P = { x: X(other.x), y: Y(other.y) };
+      let best = null;
+      for (let a = 0; a <= 7.5; a += 0.05) {
+        const A = { x: W, y: H - 50 * a }, B = { x: W - 100 * lbBaseH(a), y: 0 };
+        const vx = B.x - A.x, vy = B.y - A.y, L2 = vx * vx + vy * vy;
+        const u = Math.max(0, Math.min(1, ((P.x - A.x) * vx + (P.y - A.y) * vy) / L2));
+        const d = Math.hypot(A.x + vx * u - P.x, A.y + vy * u - P.y);
+        if (!best || d < best.d) best = { a, d, A, B };
+      }
+      if (best && best.d < 45) {
+        res.aTarget = best.a;
+        res.Nneed = t + best.a + s;
+        res.baseA = inv(best.A.x, best.A.y); res.baseB = inv(best.B.x, best.B.y);
+        // 무회전 기준 두께: 16·th + 증가 + 분리각 = 필요 숫자
+        let bt = null;
+        for (let x = 0.05; x <= 0.951; x += 0.0125) {
+          const v = 16 * x + lbSpinInc(x) + sepC;
+          if (!bt || Math.abs(v - res.Nneed) < Math.abs(bt.v - res.Nneed)) bt = { x, v };
+        }
+        res.thNeed = bt && Math.abs(bt.v - res.Nneed) < 1.2 ? bt.x : null;
+      }
+    }
+    return res;
+  }
+
+  function longBallHtml(lb) {
+    const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+    const sg = v => (v >= 0 ? '+' : '−') + f1(Math.abs(v));
+    if (!lb.ok) return `🎯 <b>롱볼 시스템</b>(단장단 앞돌리기): ${lb.reason}`;
+    let h = `🎯 <b>롱볼 시스템</b>(단장단 앞돌리기) 트랙 <b>${f1(lb.t)}</b> + 도착 + 기울기 <b>${sg(lb.s)}</b> = 두께(16분의 n) + 바깥 회전 팁×2`;
+    if (typeof lb.aTarget === 'number') {
+      h += `<br>2적구 → 3·4쿠션 기준선: 목표 도착 <b>${f1(lb.aTarget)}</b> → 필요한 롱볼 숫자 <b>${f1(lb.Nneed)}</b>`;
+      if (lb.thNeed) h += ` → 보정을 넣으면 무회전 기준 두께 ≈ <b>${lbFrac16(lb.thNeed * 16)}</b>`;
+    }
+    const corr = lb.inc + lb.sepC;
+    h += `<br>지금 샷: 두께 ${f1(lb.th * 16)}/16 + 바깥 회전 ${f1(lb.tips)}팁×2 = <b>${f1(lb.Ncur)}</b>, 회전 증가 +${lb.inc} · 분리각 감소 ${lb.sepC}${lb.objNearRail ? '(1적구가 첫 쿠션 1포인트 안이라 0)' : ''} → 롱볼 예상 3쿠션 <b>${f1(lb.Ncur + corr - lb.t - lb.s)}</b>`;
+    if (typeof lb.aSim === 'number') h += ` · 시뮬레이션 <b>${f1(lb.aSim)}</b>`;
+    else if (lb.simWall) h += ' · 시뮬레이션에서는 3쿠션이 반대편 단쿠션이 아닙니다';
+    h += `<br><span class="hint">숫자 단위: 3쿠션 단쿠션에서 2쿠션 쪽 코너가 0, 반 포인트마다 1. 이 앱의 공 물리는 큐대 하나 이상 긴 거리의 분리각 변화를 실제보다 적게 반영해 롱볼 계산과 차이가 날 수 있습니다(대체로 앱이 더 얇게 쳐야 같은 길). 실제 테이블에서는 롱볼 숫자를 기준으로 연습하세요. 원리는 📖 자세히 보기.</span>`;
+    return h;
+  }
+
   function updatePreviewHud(sim) {
     const rule = currentRule();
     if (state.mode === 'quiz') return;
@@ -3162,7 +3408,9 @@
     if (rule === '3ball' && state.showSystem && sim.system) {
       const s = sim.system;
       box.classList.remove('hidden');
-      if (!s.ok) {
+      if (!s.ok && sim.longBall) {
+        box.innerHTML = longBallHtml(sim.longBall);
+      } else if (!s.ok) {
         box.innerHTML = `🔢 <b>파이브앤하프</b>: ${s.reason}`;
       } else {
         const r = v => Math.round(v);
@@ -3667,6 +3915,60 @@
     });
   }
 
+  function drawLongBallOverlay(lb) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(FRAME, FRAME, TABLE_W, TABLE_H); ctx.clip();
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.7)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(FRAME + lb.trackA.x, FRAME + lb.trackA.y);
+    ctx.lineTo(FRAME + lb.trackB.x, FRAME + lb.trackB.y);
+    ctx.stroke();
+    if (lb.baseA) {
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.6)';
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(FRAME + lb.baseA.x, FRAME + lb.baseA.y);
+      ctx.lineTo(FRAME + lb.baseB.x, FRAME + lb.baseB.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+    const pill = (text, x, y, color) => {
+      ctx.save();
+      ctx.font = font(10);
+      const w = ctx.measureText(text).width + 10, h = 5 + 10 * uiScale;
+      const px = Math.max(2 + w / 2, Math.min(LOGICAL_W - 2 - w / 2, x));
+      const py = Math.max(2 + h / 2, Math.min(LOGICAL_H - 2 - h / 2, y));
+      ctx.fillStyle = 'rgba(11, 17, 32, 0.92)';
+      roundRect(px - w / 2, py - h / 2, w, h, 5); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.3;
+      roundRect(px - w / 2, py - h / 2, w, h, 5); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, px, py);
+      ctx.restore();
+    };
+    const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+    const out = (p, d) => ({ x: p.x <= 1 ? -d : p.x >= TABLE_W - 1 ? TABLE_W + d : p.x, y: p.y <= 1 ? -d : p.y >= TABLE_H - 1 ? TABLE_H + d : p.y });
+    const D = DIAMOND_OFF + 12;
+    const u = 0.1; // 트랙 라인 위, 첫 단쿠션에서 조금 안쪽
+    pill(`트랙 ${f1(lb.t)}`, FRAME + lb.trackA.x + (lb.trackB.x - lb.trackA.x) * u, FRAME + lb.trackA.y + (lb.trackB.y - lb.trackA.y) * u - 12, '#c084fc');
+    if (lb.baseA) {
+      const b = out(lb.baseA, D);
+      pill(`목표 ${f1(lb.aTarget)}`, FRAME + b.x, FRAME + b.y + (lb.predPt && Math.abs(lb.predPt.y - lb.baseA.y) < 24 ? -18 : 0), '#10b981');
+    }
+    if (lb.predPt) {
+      const pp = out(lb.predPt, D);
+      const a = lb.Ncur + lb.inc + lb.sepC - lb.t - lb.s;
+      ctx.save();
+      ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(FRAME + lb.predPt.x, FRAME + lb.predPt.y, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      pill(`롱볼 예상 ${f1(a)}`, FRAME + pp.x, FRAME + pp.y + (lb.baseA && Math.abs(lb.predPt.y - lb.baseA.y) < 24 ? 18 : 0), '#c084fc');
+    }
+  }
+
   function drawSystemOverlay(sys) {
     if (!sys || !sys.ok) return;
     ctx.save();
@@ -3816,6 +4118,7 @@
       if (state.showPreview && !hidden) {
         drawPreview(sim);
         if (rule === '3ball' && state.showSystem) drawSystemOverlay(sim.system);
+        if (rule === '3ball' && state.showSystem && sim.longBall && sim.longBall.ok) drawLongBallOverlay(sim.longBall);
       }
       drawCandidates();
       drawCue();
