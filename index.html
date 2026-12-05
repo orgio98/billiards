@@ -523,6 +523,10 @@
   .tips-box ul { margin: 8px 0 2px; padding-left: 18px; }
   .tips-box li { font-size: 0.82rem; line-height: 1.6; color: #cbd5e1; margin-bottom: 4px; }
   .tips-box li b { color: #fbbf24; }
+  .detail-box summary { color: #93c5fd; }
+  .detail-box h4 { font-size: 0.86rem; color: #fbbf24; margin: 12px 0 4px; }
+  .detail-box p.src { font-size: 0.78rem; color: var(--text-dim); margin: 8px 0 0; line-height: 1.5; }
+  .detail-box a { color: #7dd3fc; }
   .quiz-stats { margin-top: 12px; font-size: 0.78rem; color: var(--text-dim); }
   .quiz-stats .stat-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
   .quiz-stats .stat-chip { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; color: #cbd5e1; }
@@ -623,6 +627,10 @@
       <div class="system-box hidden" id="systemBox"></div>
       <div class="system-box hidden" id="senseBox"></div>
       <p class="desc-text" id="formulaDesc">설명</p>
+      <details class="tips-box detail-box hidden" id="detailBox">
+        <summary>📖 자세히 보기</summary>
+        <div id="detailBody"></div>
+      </details>
       <details class="tips-box hidden" id="tipsBox" open>
         <summary>🎱 타구 요령</summary>
         <ul id="tipsList"></ul>
@@ -1088,7 +1096,7 @@
       tag: '3구 필수 #1',
       chips: ['우측 2팁 (진행 회전)', '상단 1팁 · 중타 70%', '빈쿠션 대회전'],
       expr: '수구수(50) − 1쿠션수(30) = 3쿠션 도착수(20)',
-      desc: '레일 숫자: 아래 장쿠션·왼쪽 단쿠션의 흰 숫자가 수구수(코너 50, 단쿠션 쪽 +10, 장쿠션 쪽 −5), 위 장쿠션이 1쿠션수, 아래 장쿠션 노란 숫자가 3쿠션 도착수입니다. 1쿠션 지점에서 수구를 지나 뒤로 연장한 선이 닿는 곳이 수구수입니다. 이 배치는 코너 50에서 1쿠션 30을 겨냥해 3쿠션 20에 도착시키는 빈쿠션 대회전입니다. 수구를 다른 곳으로 옮기면 [시스템 보조] 칸이 수구수·1쿠션수·예상 도착점을 다시 계산해 줍니다.',
+      desc: '레일 숫자: 아래 장쿠션·왼쪽 단쿠션의 흰 숫자가 수구수(코너 50, 단쿠션 쪽 70까지 포인트마다 +10·그 위는 반 포인트마다 +10, 장쿠션 쪽 포인트마다 −5), 위 장쿠션 파란 숫자가 1쿠션수(50 위는 반 포인트마다 +10), 아래 장쿠션 노란 숫자가 3쿠션 도착수(40 위는 반 포인트마다 +10, 레일 포인트 기준)입니다. 1쿠션 지점에서 진행선을 뒤로 연장한 선이 닿는 곳이 수구수입니다. 이 배치는 코너 50에서 1쿠션 30을 겨냥해 3쿠션 20에 도착시키는 빈쿠션 대회전입니다. 수구를 다른 곳으로 옮기면 [시스템 보조] 칸이 수구수·1쿠션수·예상 도착점을 다시 계산해 줍니다.',
       balls: [[110, 310, 'cue', '수구'], [331, 250, 'yellow', '1적구'], [285, 100, 'red', '2적구']],
       aimDeg: -40.4, power: 70, tipX: 2, tipY: 1,
       markers: [{ x: 470, y: 36, text: '1쿠션 30 겨냥(다이아몬드)', color: '#38bdf8' }, { x: 600, y: 366, text: '3쿠션 20 도착', color: '#10b981' }]
@@ -1999,6 +2007,55 @@
   };
   // ===== DATA-END =====
 
+  // ===== 공식별 자세한 설명 =====
+  const BLOG_URL = 'https://blog.naver.com/artofgolf/221311485042';
+  const DETAILS = {
+    '3_five_half': `
+      <p class="src">아래 내용은 하프스윙 님의 블로그 글 <a href="${BLOG_URL}" target="_blank" rel="noopener">「파이브 앤 하프 (Five&amp;Half) 시스템의 이해」</a>를 요약·정리한 것입니다.</p>
+      <h4>1. 이름과 기본형</h4>
+      <ul>
+        <li>회전을 줄 수 없던 시절, 무회전으로 반대편 장쿠션 5포인트를 치면 출발한 장쿠션의 절반 지점으로 돌아온다는 데서 이름이 붙었습니다.</li>
+        <li>지금 널리 쓰는 형태는 레이몽 크루망이 정리한 <b>중상단 2팁(내추럴 잉글리시)</b> 방식입니다. 이 당점에서는 "절반으로 돌아오는" 1쿠션이 10입니다.</li>
+        <li><b>기본형</b>: 코너(수구수 50)에서 1쿠션 30을 겨냥해 굴리면 3쿠션 20에 닿고, 4쿠션은 출발 코너의 대각선 반대편 코너로 갑니다.</li>
+        <li>가장 먼저 할 일은 <b>내 당점·스트로크로 이 기본 길을 10번 중 10번 만드는 것</b>입니다. 보통 중상단 2팁(10시 반·1시 반), 브리지 길이만큼만 밀어 주는 가벼운 스트로크를 씁니다. 같은 당점이라도 스트로크와 세기에 따라 도착점이 30cm까지 달라질 수 있고, 시간이 지나면 모르게 바뀌므로 주기적으로 점검합니다.</li>
+      </ul>
+      <h4>2. 숫자 읽는 법</h4>
+      <ul>
+        <li><b>수구수·1쿠션수는 프레임 포인트(다이아몬드)</b> 기준, <b>3쿠션수는 레일 포인트</b>(다이아몬드에서 쿠션으로 직각으로 내린 지점, '날각') 기준입니다.</li>
+        <li>숫자 간격: 1쿠션은 50까지 1포인트마다 10, 그 위는 반 포인트마다 10. 3쿠션은 40까지 1포인트마다 10, 그 위는 반 포인트마다 10. 수구수는 단쿠션 쪽 70까지 1포인트마다 10, 그 위는 반 포인트마다 10, 장쿠션 쪽은 1포인트마다 −5. (이 앱의 레일 숫자도 이 체계로 맞췄습니다.)</li>
+        <li>수구수는 고정값이 아닙니다. 같은 자리의 수구도 1쿠션을 어디로 겨냥하느냐에 따라 수구수가 달라집니다. 그래서 기본형은 1쿠션을 바꿔도 수구수가 거의 그대로인 <b>코너(50) 출발</b>로 익힙니다.</li>
+        <li>코너가 정확히 50인지는 테이블과 스트로크에 따라 48~52 정도로 달라질 수 있지만, 보통은 50으로 계산해도 무리가 없습니다.</li>
+      </ul>
+      <h4>3. 3쿠션 → 4쿠션 트랙</h4>
+      <ul>
+        <li>코너 출발일 때 3쿠션 위치마다 4쿠션이 어디로 가는지(3–4쿠션 기본 트랙)를 외워 둬야 목적구를 맞힐 수 있습니다. 기본형은 3쿠션 20 → 대각선 코너입니다.</li>
+        <li>실제 공이 지나는 트랙과 1쿠션 계산용 트랙은 조금 다릅니다. 쿠션 반발 때문에, 4쿠션을 겨냥할 때 기준이 되는 레일 포인트는 계산용 트랙보다 약 2~3포인트 뒤쪽입니다. 목적구가 코너 근처면 두 트랙이 모여 오차가 작고, 테이블 가운데 떠 있으면 차이가 커집니다.</li>
+        <li>각을 잴 때는 3쿠션 레일 포인트 쪽에 서서 4쿠션 방향으로 큐를 대어 확인합니다.</li>
+      </ul>
+      <h4>4. 출발 위치에 따른 보정</h4>
+      <ul>
+        <li>수구가 50이 아닌 곳에서 출발하면 3쿠션은 계산대로 오지만 <b>4쿠션이 달라집니다</b>. 50보다 큰 각(단쿠션 쪽)에서 출발하면 길어지고, 작은 각(장쿠션 쪽)에서 출발하면 짧아집니다.</li>
+        <li><b>감각 보정</b>: 큰 각 출발은 조금 더 세게 치거나 상단을 더 주고, 작은 각 출발은 더 부드럽게 치면서 회전을 더 씁니다. 수구수 30~70 범위라면 이 정도로도 충분한 경우가 많습니다.</li>
+        <li><b>계산 보정</b>: 코너 출발과 같은 4쿠션 트랙으로 보내려면 3쿠션 목표를 옮깁니다. 수구수가 50보다 작으면 10마다 <b>+2.5</b>(최대 +5), 50보다 크면 10마다 <b>−5</b>(최대 −10). 목적구가 3쿠션과 4쿠션 사이 어디에 있느냐에 따라 그 비율만큼만 적용합니다(예: 3쿠션에서 30% 지점이면 보정치의 30%). 🔢 시스템 보조 칸에 이 보정치가 함께 나옵니다.</li>
+        <li>1쿠션을 1 줄이면 3쿠션은 1 늘어납니다. 수구수가 애매하면 가까운 쉬운 숫자로 먼저 계산한 뒤, 큐를 대어 1쿠션을 조금씩 옮겨 가며 맞춥니다.</li>
+      </ul>
+      <h4>5. 정확도를 떨어뜨리는 요소</h4>
+      <ul>
+        <li><b>세기</b>: 너무 세게 치면 쿠션 반발이 커져 목표보다 짧게 떨어집니다.</li>
+        <li><b>두께</b>: 대대에서 포인트 간격은 공 지름의 약 5.7배라 공 반 개 ≈ 0.85포인트입니다. 3쿠션 근처 목적구는 이 차이도 중요합니다.</li>
+        <li><b>테이블 상태</b>: 깨끗한 테이블의 초구와 경기 후반을 비교하면 2~3포인트 이상 짧아집니다. 후반에는 2포인트 정도 길게 칩니다.</li>
+        <li><b>스쿼트</b>: 회전을 주면 공이 반대쪽으로 밀립니다. 코너에서 1쿠션 30까지 거리면 약 1.5~2포인트 차이가 나므로, 계산한 선에서 1포인트쯤 틀어 겨냥합니다(예: 50–30 대신 51–29).</li>
+        <li><b>커브</b>: 회전이 많고 당점이 낮고 느리게 칠수록 회전 방향으로 휩니다. 큐 뒤를 살짝 들면 커지고, 이를 이용해 계산상 불가능한 각을 만들 수도 있습니다.</li>
+        <li>이 앱의 시뮬레이션은 스쿼트·커브·테이블 변화는 넣지 않았습니다.</li>
+      </ul>
+      <h4>6. 특수한 경우와 유효 범위</h4>
+      <ul>
+        <li><b>1쿠션 10 이하</b>: 수구수 30 이하에서 1쿠션 10 아래를 3팁으로 치면 코너 영향으로 계산값보다 1~5만큼 더 긴 3쿠션에 옵니다. 계산상 불가능해 보이는 배치를 살릴 수 있습니다.</li>
+        <li>3쿠션 오차 허용은 공 하나를 맞힐 때 좌우 약 2~3포인트 정도로 좁습니다. 기준 트랙 범위를 벗어난 목적구(장쿠션 깊숙한 곳 등)는 정확도가 크게 떨어지므로 다른 공략을 먼저 생각합니다.</li>
+        <li>팁 단위: 큐 옆선이 공 중심을 지나면 1팁, 거기서 큐팁 지름의 반씩 옮기면 2팁·3팁입니다. 3팁 바깥은 미스큐 위험이 큽니다. 0.5팁 단위로 바뀌는 시스템보다 1팁 단위 시스템에 집중하는 것이 좋습니다.</li>
+      </ul>`
+  };
+
   // ===== 타구 요령 =====
   const TIPS = {
     '4_30deg': [
@@ -2056,7 +2113,10 @@
       '1적구를 먼저 맞히는 샷(뒤돌리기·대회전 등)도 같습니다. 1적구를 맞은 뒤 수구가 1쿠션(장쿠션)으로 가는 진행선으로 수구수를 읽고 똑같이 뺍니다. 상황별 예시의 [1적구 먼저] 배치를 보세요.',
       '기준 스트로크: 진행 방향 회전 2팁 · 상단 1팁 · 중타(60~80%). 이 조건이 달라지면 도착점도 달라집니다.',
       '겨냥은 쿠션이 아니라 레일 위 다이아몬드(포인트)를 기준으로 합니다.',
-      '테이블 상태(천이 미끄러우면 길어짐, 쿠션이 죽으면 짧아짐)에 따라 1~2포인트 보정합니다. [🔢 시스템 보조]에서 계산값과 시뮬레이션 차이를 확인해 보세요.',
+      '출발 위치 보정: 수구수가 50보다 작으면 3쿠션 목표를 10마다 +2.5(최대 +5), 크면 10마다 −5(최대 −10) 옮겨야 코너 출발과 같은 4쿠션으로 갑니다. 목적구가 3·4쿠션 사이 어디 있는지 비율만큼만 적용합니다.',
+      '너무 세게 치면 쿠션 반발이 커져 목표보다 짧게 떨어집니다. 브리지 길이만큼만 밀어 주는 가벼운 스트로크가 기준입니다.',
+      '회전을 주면 생기는 스쿼트(반대쪽으로 밀림) 때문에, 코너→30 정도 거리에서는 계산선에서 1포인트쯤 틀어 겨냥합니다(예: 50–30 대신 51–29).',
+      '테이블 상태(천이 미끄러우면 길어짐, 쿠션이 죽으면 짧아짐)에 따라 1~2포인트 보정합니다. 경기 후반에는 초구보다 2~3포인트 짧아지는 경향이 있습니다. [🔢 시스템 보조]에서 계산값과 시뮬레이션 차이를 확인해 보세요.',
       '3쿠션 이후 4쿠션 방향까지 예상해 두면 2적구가 3쿠션 근처가 아니어도 활용할 수 있습니다.'
     ],
     '3_ura': [
@@ -2098,14 +2158,23 @@
 
   // ===== 파이브앤하프 표준 좌표 (수구는 왼쪽 아래 코너 쪽에서 위 장쿠션으로) =====
   const DIAMOND_OFF = 22; // 다이아몬드(포인트)는 쿠션 바깥 프레임 위에 있음
+  // 파이브앤하프 숫자 체계 (하프스윙 블로그 기준)
+  // 1쿠션: 50까지 1포인트=10, 그 위 반 포인트=10 · 3쿠션: 40까지 1포인트=10, 그 위 반 포인트=10
+  // 수구수: 단쿠션 쪽 70까지 1포인트=10, 그 위 반 포인트=10 · 장쿠션 쪽 1포인트=−5  (d = 코너에서 센 포인트 수)
+  function fhFfromD(d) { return d <= 5 ? d * 10 : 50 + (d - 5) * 20; }
+  function fhDfromF(F) { return F <= 50 ? F / 10 : 5 + (F - 50) / 20; }
+  function fhTfromD(d) { return d <= 4 ? d * 10 : 40 + (d - 4) * 20; }
+  function fhDfromT(T) { return T <= 40 ? T / 10 : 4 + (T - 40) / 20; }
+  function fhCfromShortD(d) { return d <= 2 ? 50 + d * 10 : 70 + (d - 2) * 20; }
+  function fhShortDfromC(C) { return C <= 70 ? (C - 50) / 10 : 2 + (C - 70) / 20; }
   function fhCuePoint(C) {
-    return C >= 50 ? { x: 0, y: TABLE_H - (C - 50) * 10 } : { x: (50 - C) * 20, y: TABLE_H };
+    return C >= 50 ? { x: 0, y: TABLE_H - fhShortDfromC(C) * 100 } : { x: (50 - C) * 20, y: TABLE_H };
   }
   function fhLayout(C, F, labels) {
     const T = C - F;
     const cp = fhCuePoint(C);
-    const p1 = { x: TABLE_W - F * 10, y: 0 };
-    const p3 = { x: TABLE_W - T * 10, y: TABLE_H };
+    const p1 = { x: TABLE_W - fhDfromF(F) * 100, y: 0 };
+    const p3 = { x: TABLE_W - fhDfromT(T) * 100, y: TABLE_H };
     const t = 0.28;
     const cue = { x: cp.x + (p1.x - cp.x) * t, y: cp.y + (p1.y - cp.y) * t };
     cue.x = Math.max(BALL_R + 4, cue.x); cue.y = Math.min(TABLE_H - BALL_R - 4, cue.y);
@@ -2145,6 +2214,8 @@
     const fh1 = fhLayout(60, 40, ['수구(60)', '1C 40?', '3C 20']);
     const fh2 = fhLayout(70, 40, ['수구(70)', '1C 40', '3C ?']);
     const fh3 = fhLayout(50, 30, ['수구(50)', '1C 30', '3C 20']);
+    const fh5 = fhLayout(40, 20, ['수구(40)', '1C 20', '3C 20+?']);
+    const fh6 = fhLayout(60, 40, ['수구(60)', '1C 40', '3C 20−?']);
     const half = deflectLayout(0.5);
     const quarter = deflectLayout(0.25);
     return [
@@ -2173,6 +2244,42 @@
         desc: '일정한 회전과 힘으로 쳐야 계산한 1쿠션 반사각이 유지됩니다.',
         answer: '진행 방향 회전 2~3팁 · 일정한 중타', options: ['진행 방향 회전 2~3팁 · 일정한 중타', '하단 역회전 3팁 · 초약타', '무회전 중단 · 순간 찍어치기', '진행 반대 회전 3팁 · 최강타'],
         explain: '진행 방향(러닝) 회전 2~3팁과 일정한 중타 스트로크가 기준입니다. 회전이나 힘이 달라지면 도착점이 바뀌므로 보정해야 합니다.',
+        balls: fh3.balls, points: fh3.points, lines: fh3.lines
+      },
+      {
+        id: 'fh4', cat: '파이브 앤 하프', rule: '3ball',
+        title: '[파이브 앤 하프] 3쿠션 숫자를 읽는 기준',
+        expr: '수구수·1쿠션수는 다이아몬드(프레임 포인트)로 읽습니다. 3쿠션수는 어디를 기준으로 읽을까?',
+        desc: '공이 실제로 닿는 곳은 다이아몬드가 아니라 쿠션입니다.',
+        answer: '다이아몬드에서 쿠션으로 직각으로 내린 레일 포인트', options: ['다이아몬드에서 쿠션으로 직각으로 내린 레일 포인트', '진행선을 다이아몬드 줄까지 연장한 지점', '2쿠션에서 꺾인 각도', '수구가 멈춘 자리'],
+        explain: '3쿠션은 레일 포인트(날각) 기준입니다. 수구수·1쿠션수는 프레임 포인트(다이아몬드) 기준이라 서로 기준이 다르다는 점을 기억하세요. (출처: 하프스윙 블로그)',
+        balls: fh3.balls, points: fh3.points, lines: fh3.lines
+      },
+      {
+        id: 'fh5', cat: '파이브 앤 하프', rule: '3ball',
+        title: '[파이브 앤 하프] 작은 각 출발 보정',
+        expr: '수구수 40(장쿠션 쪽)에서 출발할 때, 코너(50) 출발과 같은 4쿠션 트랙으로 보내려면 3쿠션 목표를 어떻게 옮길까?',
+        desc: '작은 각에서 출발하면 같은 3쿠션에 와도 4쿠션이 짧아집니다.',
+        answer: '+2.5 (수구 10마다 +2.5)', options: ['+2.5 (수구 10마다 +2.5)', '−5 (수구 10마다 −5)', '+10', '보정하지 않는다'],
+        explain: '수구수가 50보다 작으면 10마다 +2.5(최대 +5), 50보다 크면 10마다 −5(최대 −10)만큼 3쿠션 목표를 옮깁니다. 목적구가 3·4쿠션 사이 중간쯤이면 그 비율만큼만 적용합니다. (출처: 하프스윙 블로그)',
+        balls: fh5.balls, points: fh5.points, lines: fh5.lines
+      },
+      {
+        id: 'fh6', cat: '파이브 앤 하프', rule: '3ball',
+        title: '[파이브 앤 하프] 큰 각 출발 보정',
+        expr: '수구수 60(단쿠션 쪽)에서 1쿠션 40을 치면 3쿠션 20에 오지만 4쿠션은 코너 출발보다 길어집니다. 3쿠션 목표 보정은?',
+        desc: '큰 각 출발 보정은 작은 각 출발보다 두 배 큽니다.',
+        answer: '−5 (수구 10마다 −5)', options: ['−5 (수구 10마다 −5)', '+2.5 (수구 10마다 +2.5)', '−20', '+5'],
+        explain: '수구수 60은 50보다 10 크므로 −5, 즉 3쿠션 15를 목표로 계산합니다(목적구가 코너 근처일 때). 감각으로 보정한다면 조금 더 세게 치거나 상단을 더 줍니다. (출처: 하프스윙 블로그)',
+        balls: fh6.balls, points: fh6.points, lines: fh6.lines
+      },
+      {
+        id: 'fh7', cat: '파이브 앤 하프', rule: '3ball',
+        title: '[파이브 앤 하프] 세게 쳤을 때',
+        expr: '파이브앤하프로 계산한 3뱅크 샷을 기준보다 너무 세게 치면 도착점은?',
+        desc: '세게 치면 쿠션 반발이 공의 진행 힘보다 커집니다.',
+        answer: '목표보다 짧게 떨어진다', options: ['목표보다 짧게 떨어진다', '목표보다 길게 간다', '세기와 무관하게 같다', '항상 2쿠션에서 멈춘다'],
+        explain: '세게 치면 쿠션 반발이 커져 4쿠션 목표로 수렴하지 못하고 짧게 떨어집니다. 브리지 길이만큼만 밀어 주는 가벼운 스트로크가 기준입니다. (출처: 하프스윙 블로그)',
         balls: fh3.balls, points: fh3.points, lines: fh3.lines
       },
       {
@@ -2630,6 +2737,7 @@
     state.exampleId = 'base';
     renderExamples(key);
     renderTips(key);
+    renderDetail(key);
     setBanner('예상 궤적을 보고 [⚡ 치기]로 확인하세요. 당점·두께를 바꾸면 궤적이 즉시 다시 계산됩니다.');
   }
 
@@ -2704,6 +2812,14 @@
     finishSetup();
     renderExamples(key);
     setBanner(`상황별 예시 [${ex.name}] — 예상 궤적을 보고 [⚡ 치기]로 확인하세요. [기본 배치]로 돌아갈 수 있습니다.`);
+  }
+
+  function renderDetail(key) {
+    const box = $('detailBox');
+    const html = DETAILS[key];
+    const formulaMode = state.mode === '4ball' || state.mode === '3ball';
+    box.classList.toggle('hidden', !formulaMode || !html);
+    if (formulaMode && html) $('detailBody').innerHTML = html;
   }
 
   function renderTips(key) {
@@ -2805,6 +2921,7 @@
     $('presetTools').classList.add('hidden');
     $('exampleWrap').classList.add('hidden');
     $('tipsBox').classList.add('hidden');
+    $('detailBox').classList.add('hidden');
     document.querySelector('.grid-bottom').style.gridTemplateColumns = isQuiz ? '1fr' : '';
 
     if (isQuiz) {
@@ -2971,14 +3088,14 @@
     const D = DIAMOND_OFF;
     // 1쿠션수: 진행선을 위 프레임(y = -D)까지 연장
     const xF = qx + ux * ((-D - qy) / uy);
-    const F = (TABLE_W - xF) / 10;
+    const F = fhFfromD((TABLE_W - xF) / 100);
     // 수구수: 뒤로 연장해 왼쪽 프레임(x=-D) 또는 아래 프레임(y=H+D)과 만나는 점
     const tL = (qx - (-D)) / ux;
     const tB = ((TABLE_H + D) - qy) / (-uy);
     let C, backPt;
     if (tL < tB) {
       const y = qy - uy * tL;
-      C = 50 + Math.max(0, (TABLE_H - y)) / 10;
+      C = fhCfromShortD(Math.max(0, (TABLE_H - y)) / 100);
       backPt = { x: -D, y };
     } else {
       const x = qx - ux * tB;
@@ -2991,17 +3108,17 @@
       ok: true, C, F, T, flipX, flipY,
       backPt: inv(backPt.x, backPt.y),
       fPt: inv(xF, -D),
-      tPt: T >= 0 && T <= 80 ? inv(TABLE_W - T * 10, TABLE_H) : null
+      tPt: T >= 0 && T <= 100 ? inv(TABLE_W - fhDfromT(T) * 100, TABLE_H) : null
     };
     // 시뮬레이션 3쿠션 위치
     const cs = sim.events.filter(e => e.type === 'cushion');
     if (cs[2]) {
       const w = cs[2].wall;
       const stdBottom = (w === 'B' && !flipY) || (w === 'T' && flipY);
-      if (stdBottom) res.simT = (TABLE_W - X(cs[2].x)) / 10;
+      if (stdBottom) res.simT = fhTfromD((TABLE_W - X(cs[2].x)) / 100);
       res.simWall = w;
     }
-    if (F < -2 || F > 85 || C > 95) { res.ok = false; res.reason = '수구 진행선이 파이브앤하프 표의 범위를 벗어났습니다.'; }
+    if (F < -2 || F > 105 || C > 110) { res.ok = false; res.reason = '수구 진행선이 파이브앤하프 표의 범위를 벗어났습니다.'; }
     return res;
   }
 
@@ -3055,7 +3172,11 @@
         } else if (s.simWall) {
           html += '<br>시뮬레이션에서는 3쿠션이 장쿠션이 아닌 곳에 닿습니다 (힘·회전 확인).';
         }
-        html += `<br><span class="hint">기준: 진행 회전 2팁 · 상단 1팁 · 중타(60~80%). 회전·힘이 다르면 차이가 커집니다.</span>`;
+        const corr = s.C < 50 ? Math.min(5, (50 - s.C) * 0.25) : -Math.min(10, (s.C - 50) * 0.5);
+        if (Math.abs(corr) >= 0.5) {
+          html += `<br>📘 출발 위치 보정: 수구수 ${r(s.C)}에서 코너(50) 출발과 같은 4쿠션 트랙으로 가려면 3쿠션 목표를 <b>${corr > 0 ? '+' : ''}${corr.toFixed(1)}</b> (목적구가 3·4쿠션 사이 어디 있는지 비율만큼만 적용)`;
+        }
+        html += `<br><span class="hint">기준: 진행 회전 2팁 · 상단 1팁 · 중타(60~80%). 회전·힘이 다르면 차이가 커집니다. 자세한 원리는 공식 카드의 📖 자세히 보기를 참고하세요.</span>`;
         box.innerHTML = html;
       }
     } else {
@@ -3129,33 +3250,31 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = font(10);
-    for (let i = 0; i <= 8; i++) {
-      const x = i * 100;
-      // 1쿠션수 (위 장쿠션, 바깥쪽)
-      let p = P(x, -D - 13);
+    // 1쿠션수 (위 장쿠션, 바깥쪽): 오른쪽 코너 0부터
+    for (let F = 0; F <= 100; F += 10) {
+      const p = P(TABLE_W - fhDfromF(F) * 100, -D - 13);
       ctx.fillStyle = '#38bdf8';
-      ctx.fillText(String(80 - i * 10), p.x, p.y);
-      // 3쿠션 도착수 (아래 장쿠션, 바깥쪽)
-      if (i < 8) {
-        p = P(x, TABLE_H + D + 13);
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillText(String(80 - i * 10), p.x, p.y);
-      }
-      // 수구수 (아래 장쿠션, 안쪽) 코너 50부터 −5
-      if (i <= 7) {
-        p = P(x, TABLE_H + D - 11);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = font(8);
-        ctx.fillText(String(50 - i * 5), p.x, p.y);
-        ctx.font = font(10);
-      }
+      ctx.fillText(String(F), p.x, p.y);
     }
-    // 수구수 (왼쪽 단쿠션) 60, 70, 80
-    ctx.font = font(9);
-    for (let j = 1; j <= 3; j++) {
-      const p = P(-D - 13, TABLE_H - j * 100);
+    // 3쿠션 도착수 (아래 장쿠션, 바깥쪽): 레일 포인트 기준
+    for (let T = 10; T <= 100; T += 10) {
+      const p = P(TABLE_W - fhDfromT(T) * 100, TABLE_H + D + 13);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(String(T), p.x, p.y);
+    }
+    // 수구수 (아래 장쿠션, 안쪽) 코너 50부터 포인트마다 −5
+    ctx.font = font(8);
+    for (let i = 0; i <= 7; i++) {
+      const p = P(i * 100, TABLE_H + D - 11);
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(String(50 + j * 10), p.x, p.y);
+      ctx.fillText(String(50 - i * 5), p.x, p.y);
+    }
+    // 수구수 (왼쪽 단쿠션) 60, 70 다음은 반 포인트마다 +10
+    ctx.font = font(9);
+    for (const C of [60, 70, 80, 90, 100]) {
+      const p = P(-D - 13, TABLE_H - fhShortDfromC(C) * 100);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(String(C), p.x, p.y);
     }
     ctx.restore();
   }
