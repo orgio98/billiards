@@ -257,6 +257,14 @@
     flex: 1 1 300px;
   }
   .cand-sub { font-weight: 500; color: #94a3b8; font-size: 0.74rem; }
+  .cand-chip.active {
+    background: rgba(251, 191, 36, 0.16);
+    border: 2px solid #fbbf24;
+    color: #fde68a;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
+  }
+  .cand-chip.active::before { content: '✔ 선택됨 · '; color: #fbbf24; font-weight: 800; }
+  .cand-chip.active .cand-sub { color: #fcd34d; }
 
   .legend-bar {
     display: flex;
@@ -706,7 +714,7 @@
     <li><b>📌 상황별 예시 · 🎱 타구 요령</b>: 공식 카드에서 같은 공식의 다른 상황(두께·거리·회전·위치 변화)을 눌러 바로 불러오고, 아래 타구 요령으로 당점·자세·흔한 실수를 확인합니다.</li>
     <li><b>반사각 표시</b>: 수구가 쿠션을 먼저 맞히는 샷(빈쿠션, 4구)과 [4구 공식 → 반사각 실험]에서 첫 쿠션의 입사각·튕긴 직후 각·구른 뒤 각을 쿠션과 이루는 각으로 보여 줍니다(📐 버튼으로 켜고 끔).</li>
     <li><b>🎯 감각 테스트</b>(직접 치기): 득점 가능한 배치에서 예상 궤적 없이 쳐 보고, 가장 가까운 정답과 조준·두께·세기·당점 차이를 확인합니다.</li>
-    <li><b>📏 테이블</b>: 학습용(공 확대) · 대대 · 중대 실제 비율을 고릅니다. 실제 비율에서는 공이 작아지고, 중대는 같은 세기로 더 많은 테이블 길이를 굴러갑니다. 공식 배치는 학습용 기준이라 실제 비율에서는 득점 라인 찾기로 다시 맞춰 보세요.</li>
+    <li><b>📏 테이블</b>: 학습용(공 확대) · 대대 · 중대 실제 비율을 고릅니다(직접 치기·감각 테스트에 적용, 공식 탭은 항상 학습용). 실제 비율에서는 공이 작아지고, 중대는 같은 세기로 더 많은 테이블 길이를 굴러갑니다. 공식 배치는 학습용 기준이라 실제 비율에서는 득점 라인 찾기로 다시 맞춰 보세요.</li>
     <li><b>거리감</b>: 파워 옆에 쿠션 없이 굴렸을 때 거리, 상태 표시줄에 이번 샷의 수구 예상 이동 거리를 테이블 길이(장쿠션 길이)와 m로 보여 줍니다.</li>
     <li><b>📕 오답 노트</b>(퀴즈): 틀린 문제만 모아 다시 풉니다. 맞히면 노트에서 빠지고, 아래에 카테고리별 정답률이 나옵니다.</li>
     <li><b>분리각 표시</b>: 첫 충돌 지점에 처음 진행선(흰 점선), 수구가 꺾여 나가는 방향(초록, 분리각), 적구가 출발하는 방향(빨강)과 각도를 그려 줍니다. 분리각은 충돌 뒤 회전이 풀려 구르기 시작할 때의 수구 방향 기준이라 밀어치기·끌어치기 차이도 반영됩니다. 두께·분리각 설명 상자는 공과 궤적을 피해 빈 곳에 놓이고(멀면 점선으로 연결), <b>📐 각도 표시</b> 버튼으로 각도 표시를 끌 수 있습니다.</li>
@@ -2460,14 +2468,18 @@
   };
   const BALL_MM = { '3ball': 61.5, '4ball': 65.5 };
   let tableKey = '';
-  function mmPerPx() { return TABLE_SIZES[state.tableSize].mm / TABLE_W; }
+  function isFormulaMode() { return state.mode === '4ball' || state.mode === '3ball'; }
+  // 공식 탭의 배치·예시는 학습용 테이블에서 맞춘 것이라 공식 탭에서는 항상 학습용으로 계산
+  function effectiveSize() { return isFormulaMode() ? 'learn' : state.tableSize; }
+  function mmPerPx() { return TABLE_SIZES[effectiveSize()].mm / TABLE_W; }
   function ensureTableSize() {
     const quiz = state.mode === 'quiz';
     const rule = currentRule();
-    const key = `${state.tableSize}|${rule}|${quiz}`;
+    const size = effectiveSize();
+    const key = `${size}|${rule}|${quiz}`;
     if (key === tableKey) return;
     tableKey = key;
-    if (quiz || state.tableSize === 'learn') {
+    if (quiz || size === 'learn') {
       setBallRadius(13);
       PHYS.SCALE = 1;
     } else {
@@ -2838,7 +2850,9 @@
     $('tgSep').classList.toggle('on', state.showSep);
     $('speedBtn').textContent = `속도 ×${state.speed}`;
     $('strikeBtn').disabled = state.isMoving || (isSenseActive() && !state.sense.ready);
-    $('tableBtn').textContent = `📏 테이블: ${TABLE_SIZES[state.tableSize].name}`;
+    $('tableBtn').textContent = isFormulaMode()
+      ? '📏 테이블: 학습용 (공식 기준)'
+      : `📏 테이블: ${TABLE_SIZES[state.tableSize].name}`;
     invalidatePreview();
   }
 
@@ -2995,6 +3009,7 @@
     const rule = currentRule();
     if (state.mode === 'quiz') return;
     updateExampleNote();
+    updateCandHighlight();
     const distEl = $('hudDist');
     if (isSenseActive() && !state.sense.revealed) {
       $('hudTracker').textContent = '감각 테스트: 예상 결과 숨김';
@@ -3605,14 +3620,15 @@
     ctx.save();
     state.candidates.forEach((c, i) => {
       const a = c.angle;
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
-      ctx.lineWidth = 2;
+      const on = candMatches(c);
+      ctx.strokeStyle = on ? '#fbbf24' : 'rgba(16, 185, 129, 0.75)';
+      ctx.lineWidth = on ? 3.5 : 2;
       ctx.beginPath();
       ctx.moveTo(FRAME + cue.x + Math.cos(a) * 18, FRAME + cue.y + Math.sin(a) * 18);
       ctx.lineTo(FRAME + cue.x + Math.cos(a) * 70, FRAME + cue.y + Math.sin(a) * 70);
       ctx.stroke();
-      ctx.fillStyle = '#10b981';
-      ctx.font = font(10);
+      ctx.fillStyle = on ? '#fbbf24' : '#10b981';
+      ctx.font = font(on ? 12 : 10);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(i + 1), FRAME + cue.x + Math.cos(a) * 80, FRAME + cue.y + Math.sin(a) * 80);
     });
@@ -3940,6 +3956,16 @@
     });
   }
 
+  // 지금 조준·세기·당점이 후보와 같으면 그 후보를 선택된 것으로 봄
+  function candMatches(c) {
+    return c && c.p === state.power && c.tx === state.tipX && c.ty === state.tipY &&
+      Math.abs(deg(norm(state.aimAngle - c.angle))) < 0.05;
+  }
+  function updateCandHighlight() {
+    const chips = document.querySelectorAll('#candRow .cand-chip');
+    chips.forEach((b, i) => b.classList.toggle('active', candMatches(state.candidates[i])));
+  }
+
   function applyCandidate(c, i) {
     state.power = c.p; state.tipX = c.tx; state.tipY = c.ty;
     state.aimAngle = c.angle;
@@ -3970,7 +3996,7 @@
     row.appendChild(label);
     state.candidates.forEach((c, i) => {
       const b = document.createElement('button');
-      b.className = 'cand-chip';
+      b.className = 'cand-chip' + (candMatches(c) ? ' active' : '');
       const stars = '●'.repeat(Math.round(c.robust * 5)) + '○'.repeat(5 - Math.round(c.robust * 5));
       b.innerHTML = `<b>${i + 1}.</b> ${c.thickText} · 파워 ${c.p}% · ${topTipText(c.ty)} · ${sideTipText(c.tx)}<br><span class="cand-sub">${c.route} · 안정도 ${stars} · 조준 ${deg(c.angle).toFixed(1)}°</span>`;
       b.onclick = () => applyCandidate(c, i);
@@ -4453,6 +4479,10 @@
     syncControls(); saveStore();
   };
   $('tableBtn').onclick = () => {
+    if (isFormulaMode()) {
+      setBanner(`공식 탭의 배치와 상황별 예시는 학습용 테이블에 맞춰져 있어 항상 학습용으로 보여 줍니다. 대대·중대 실제 비율은 [직접 치기]에서 적용됩니다 (현재 설정: ${TABLE_SIZES[state.tableSize].name}).`);
+      return;
+    }
     const keys = Object.keys(TABLE_SIZES);
     state.tableSize = keys[(keys.indexOf(state.tableSize) + 1) % keys.length];
     state.searchToken++;
