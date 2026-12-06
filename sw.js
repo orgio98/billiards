@@ -1,6 +1,6 @@
 // 오프라인 지원 서비스 워커
 // 앱 파일을 바꿔 배포할 때 VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `billiards-${VERSION}`;
 const APP_FILES = [
   './',
